@@ -52,3 +52,27 @@ body {
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: none; }
 }
+
+/* New Year: Santa walks from left to right across the bottom of the screen (NewYearMood). */
+@keyframes santa-walk {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(100vw); }
+}
+.santa-walk {
+  animation: santa-walk 10s linear forwards;
+}
+@keyframes santa-step {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes santa-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+.santa-bob { animation: santa-bob .35s ease-in-out infinite; }
+.santa-leg-front, .santa-leg-back {
+  transform-box: view-box;
+  transform-origin: 60px 86px;
+  animation: santa-step .7s ease-in-out infinite;
+}
+.santa-leg-back { animation-delay: -.35s; }

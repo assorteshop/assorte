@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Footer } from "@/components/home/Footer";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
+import { NewYearMood } from "@/components/newyear/NewYearMood";
 import { OrganizationJsonLd } from "@/components/home/OrganizationJsonLd";
 import { PopularProducts } from "@/components/home/PopularProducts";
 import { PromoBanners } from "@/components/home/PromoBanners";
@@ -39,6 +40,7 @@ export default async function Home() {
         </Suspense>
       </main>
       <Footer />
+      <NewYearMood />
     </>
   );
 }
