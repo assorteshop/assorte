@@ -76,3 +76,22 @@ body {
   animation: santa-step .7s ease-in-out infinite;
 }
 .santa-leg-back { animation-delay: -.35s; }
+
+/* New Year: three big snowflakes (BigFlakes). Fall, sway left-right, slowly turn. */
+@keyframes big-flake-fall {
+  from { transform: translateY(-80px); }
+  to { transform: translateY(calc(100vh + 80px)); }
+}
+.big-flake-fall {
+  transform: translateY(-80px);
+  animation: big-flake-fall 18s linear both;
+}
+@keyframes big-flake-sway {
+  from { transform: translateX(-22px); }
+  to { transform: translateX(22px); }
+}
+.big-flake-sway { animation: big-flake-sway 3.2s ease-in-out infinite alternate; }
+@keyframes big-flake-spin {
+  to { transform: rotate(360deg); }
+}
+.big-flake-spin { animation: big-flake-spin 12s linear infinite; }

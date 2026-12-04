@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isNewYearSeason, santaPause } from "@/lib/new-year";
+import { BigFlakes } from "./BigFlakes";
 import { SantaFigure } from "./SantaFigure";
 import { Snow } from "./Snow";
 
@@ -40,6 +41,7 @@ export function NewYearMood() {
   return (
     <>
       <Snow />
+      <BigFlakes />
       {walk > 0 && (
         <div
           key={walk}
