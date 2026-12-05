@@ -115,7 +115,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   let specs: { name: string; value: string }[];
   try {
     const parsed = JSON.parse(text("specs") || "[]");
-    if (!Array.isArray(parsed) || parsed.length > 30) throw new Error("bad");
+    if (!Array.isArray(parsed) || parsed.length > 45) throw new Error("bad");
     specs = parsed
       .map((r: { name?: unknown; value?: unknown }) => ({ name: String(r.name ?? "").trim(), value: String(r.value ?? "").trim() }))
       .filter((r) => r.name || r.value);

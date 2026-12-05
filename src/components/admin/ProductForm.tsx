@@ -232,7 +232,7 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
 
       <fieldset>
         <legend className="text-[15px]">Характеристики</legend>
-        <p className="mt-1 text-[12px] text-muted">Показуються таблицею під описом (наприклад: Вага — 213 г). До 30 рядків.</p>
+        <p className="mt-1 text-[12px] text-muted">Показуються таблицею під описом (наприклад: Вага — 213 г). До 45 рядків.</p>
         <ul className="mt-3 space-y-2">
           {specs.map((row, i) => (
             <li key={i} className="grid gap-2 md:grid-cols-[1fr_1.4fr_auto]">
@@ -258,7 +258,7 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
             </li>
           ))}
         </ul>
-        {specs.length < 30 && (
+        {specs.length < 45 && (
           <button type="button" onClick={() => setSpecs((prev) => [...prev, { name: "", value: "" }])} className="mt-3 rounded-[4px] border border-graphite px-4 py-2.5 text-[13px]">
             + Додати характеристику
           </button>
