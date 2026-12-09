@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
 import { SectionPill } from "./SectionPill";
-import { audiences, categories, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
+import { categories, groupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
@@ -21,12 +21,12 @@ export function CatalogSideNav({ active, audience }: Props) {
           const open = active === c.slug;
           return (
             <li key={c.slug}>
-              <SectionPill href={`/catalog/${c.slug}`} active={open && !audience} className="text-[15px]">
+              <SectionPill href={`/catalog/${c.slug}`} active={open && !audience} caption={c.caption} className="text-[15px]">
                 {c.name}
               </SectionPill>
               {open && hasSubsections(c.slug) && (
                 <ul className="mb-2 ml-4 mt-2 border-l border-line pl-4">
-                  {audiences.map((a) => (
+                  {groupsOf(c.slug).map((a) => (
                     <li key={a.slug}>
                       <Link
                         href={audienceHref(c.slug, a.slug)}
@@ -49,7 +49,7 @@ export function CatalogSideNav({ active, audience }: Props) {
   );
 }
 
-/** Phone: the categories as a row of pills you swipe; for watches a second row with «Для кого». */
+/** Phone: the categories as a row of pills you swipe; for «Час» / «Дотик» a second row with their sub-sections. */
 export function CatalogPills({ active, audience }: Props) {
   const row = "-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
@@ -65,7 +65,7 @@ export function CatalogPills({ active, audience }: Props) {
           </li>
           {categories.map((c) => (
             <li key={c.slug}>
-              <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} className="text-[14px]">
+              <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} caption={c.caption} className="text-[14px]">
                 {c.name}
               </SectionPill>
             </li>
@@ -73,9 +73,9 @@ export function CatalogPills({ active, audience }: Props) {
         </ul>
       </ActivePillIntoView>
       {active && hasSubsections(active) && (
-        <nav aria-label="Для кого" className={row}>
+        <nav aria-label={subsectionLabels(active).group} className={row}>
           <ul className="flex gap-5 border-b border-line">
-            {[{ slug: undefined, name: "Усі" }, ...audiences].map((a) => {
+            {[{ slug: undefined, name: "Усі" }, ...groupsOf(active)].map((a) => {
               const on = audience === a.slug;
               return (
                 <li key={a.name}>

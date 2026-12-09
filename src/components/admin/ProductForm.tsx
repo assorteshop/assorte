@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { saveProduct, type FormState } from "@/app/admin/actions";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { audiences, categories, hasSubsections, subtypes } from "@/lib/categories";
+import { categories, groupsOf, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { fromPriceRow } from "@/lib/sale-price";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
 
@@ -74,6 +74,8 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
   const [name, setName] = useState(base?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [category, setCategory] = useState(base?.category ?? "");
+  // Level-1 sub-section («Для кого» / «Розділ»); the level-2 list depends on it (e.g. bags or gloves).
+  const [group, setGroup] = useState(product?.audience ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [images, setImages] = useState<string[]>(
     product?.images?.length ? product.images : product?.image_url ? [product.image_url] : [],
@@ -156,7 +158,10 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
         </label>
         <label className={label}>
           Категорія
-          <select name="category" required value={category} onChange={(e) => setCategory(e.target.value)} className={field}>
+          <select name="category" required value={category} onChange={(e) => {
+            setCategory(e.target.value);
+            setGroup("");
+          }} className={field}>
             <option value="" disabled>Оберіть…</option>
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>{c.name}</option>
@@ -166,19 +171,32 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
         {hasSubsections(category) && (
           <div className="grid gap-4 rounded-[6px] bg-white p-4 md:col-span-2 md:grid-cols-2">
             <label className={label}>
-              Для кого
-              <select name="audience" required defaultValue={product?.audience ?? ""} className={field}>
+              {subsectionLabels(category).group}
+              <select
+                key={`group-${category}`}
+                name="audience"
+                required
+                value={group}
+                onChange={(e) => setGroup(e.target.value)}
+                className={field}
+              >
                 <option value="" disabled>Оберіть…</option>
-                {audiences.map((a) => (
+                {groupsOf(category).map((a) => (
                   <option key={a.slug} value={a.slug}>{a.name}</option>
                 ))}
               </select>
             </label>
             <label className={label}>
-              Тип
-              <select name="subtype" required defaultValue={product?.subtype ?? ""} className={field}>
+              {subsectionLabels(category).type}
+              <select
+                key={`type-${category}-${group}`}
+                name="subtype"
+                required
+                defaultValue={typesOf(category, group).some((t) => t.slug === product?.subtype) ? product?.subtype ?? "" : ""}
+                className={field}
+              >
                 <option value="" disabled>Оберіть…</option>
-                {subtypes.map((t) => (
+                {typesOf(category, group).map((t) => (
                   <option key={t.slug} value={t.slug}>{t.name}</option>
                 ))}
               </select>

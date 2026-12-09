@@ -1,13 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { subtypes, type Subtype } from "@/lib/categories";
+import { typesOf, subsectionLabels, type Subtype } from "@/lib/categories";
 import type { ProductCardData } from "@/lib/products";
 import { ShowcaseCard } from "./ShowcaseCard";
 
-// The product grid of a catalogue page. For watches a row of switches above it
-// («Усі · Наручні · Смарт · Аксесуари») filters the products on the spot.
-export function CatalogGrid({ products, withTypes = false }: { products: ProductCardData[]; withTypes?: boolean }) {
+// The product grid of a catalogue page. For a section with sub-sections a row of switches above it
+// («Усі · Наручні · Смарт · Аксесуари», «Усі · Чоловічі сумки · …») filters the products on the spot.
+export function CatalogGrid({
+  products,
+  category,
+  group,
+  withTypes = false,
+}: {
+  products: ProductCardData[];
+  category?: string;
+  group?: string;
+  withTypes?: boolean;
+}) {
+  const subtypes = typesOf(category, group);
   const [type, setType] = useState<Subtype | null>(null);
   const shown = type ? products.filter((p) => p.subtype === type) : products;
 
@@ -20,7 +31,7 @@ export function CatalogGrid({ products, withTypes = false }: { products: Product
     <>
       {withTypes && (
         <div className="-mx-5 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex gap-2" aria-label="Тип">
+          <ul className="flex gap-2" aria-label={subsectionLabels(category).type}>
             <li>
               <button type="button" onClick={() => setType(null)} aria-pressed={type === null} className={chip(type === null)}>
                 Усі

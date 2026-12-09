@@ -5,9 +5,11 @@ import { Heart } from "@/components/brand/Heart";
 export function SectionPill({
   href,
   active,
+  caption,
   className = "",
   children,
 }: {
+  caption?: string;
   href: string;
   active: boolean;
   className?: string;
@@ -17,6 +19,7 @@ export function SectionPill({
     <Link href={href} aria-current={active ? "page" : undefined} className={`section-pill ${className}`}>
       <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
       <span>{children}</span>
+      {caption && <span className="section-pill-caption">{caption}</span>}
     </Link>
   );
 }

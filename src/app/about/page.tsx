@@ -68,6 +68,9 @@ const categoryTagline: Record<CategorySlug, string> = {
   climate: "Комфортний клімат",
   auto: "Для авто та мото",
   watches: "Час і стиль",
+  aroma: "Аромат",
+  sound: "Вініл і музика",
+  touch: "Шкіра",
 };
 
 // Each tile shows a real product photo from that category (no stock pictures).

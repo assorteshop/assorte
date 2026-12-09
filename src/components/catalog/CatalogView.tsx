@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getAudience, getCategory, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
+import { getCategory, getGroup, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
 import { getProducts } from "@/lib/products";
 import { ArticleCardView } from "@/components/blog/ArticleCardView";
 import { getArticlesByCategory } from "@/lib/articles";
@@ -9,7 +9,7 @@ import { SearchBox } from "./SearchBox";
 
 async function Grid({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const products = await getProducts(category, audience);
-  return <CatalogGrid products={products} withTypes={hasSubsections(category)} />;
+  return <CatalogGrid products={products} category={category} group={audience} withTypes={hasSubsections(category)} />;
 }
 
 async function CategoryArticles({ category }: { category: CategorySlug }) {
@@ -31,7 +31,7 @@ async function CategoryArticles({ category }: { category: CategorySlug }) {
 // products on the right; on a phone the categories are pills above. Only the title, no extra text.
 export function CatalogView({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const current = category ? getCategory(category) : undefined;
-  const who = audience ? getAudience(audience) : undefined;
+  const who = audience ? getGroup(category, audience) : undefined;
   const title = current ? (who ? `${current.name} · ${who.name}` : current.name) : "Усі товари";
 
   return (
@@ -41,7 +41,10 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
       </aside>
       <div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <h1 className="font-heading text-[34px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[52px]">{title}</h1>
+          <div>
+            <h1 className="font-heading text-[34px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[52px]">{title}</h1>
+            {current?.caption && <p className="mt-2 text-[16px] text-muted md:text-[18px]">{current.caption}</p>}
+          </div>
           <div className="lg:w-[340px]">
             <SearchBox id="catalog-q" />
           </div>

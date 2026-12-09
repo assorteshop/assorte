@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, Search, X } from "lucide-react";
-import { audiences, categories, getCategory, hasSubsections } from "@/lib/categories";
+import { categories, getCategory, getGroup, groupsOf, hasSubsections, subsectionLabels } from "@/lib/categories";
 import { QuickPrice, QuickPublish } from "./QuickEdit";
 import { ReorderList } from "./ReorderList";
 import {
@@ -16,7 +16,7 @@ import {
   SHOWS,
 } from "@/lib/admin-products";
 
-// The admin «Товари» list: search, category tabs (with «Для кого» for watches) and «Показати».
+// The admin «Товари» list: search, category tabs (with the sub-sections of «Час» and «Дотик») and «Показати».
 // Everything filters on the spot; the filter is kept in the address, so after editing a product
 // «Назад» brings you back to the same place.
 export function ProductList({ products: initialProducts, initial }: { products: AdminProduct[]; initial: ListFilter }) {
@@ -67,7 +67,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
 
   const sectionTitle = [
     getCategory(f.cat)?.name,
-    f.aud && audiences.find((a) => a.slug === f.aud)?.name,
+    f.aud && getGroup(f.cat, f.aud)?.name,
   ].filter(Boolean).join(" · ");
 
   if (ordering) {
@@ -129,8 +129,8 @@ export function ProductList({ products: initialProducts, initial }: { products: 
       </div>
 
       {hasSubsections(f.cat) && (
-        <div className="mt-3 flex flex-wrap gap-5 border-b border-line" role="group" aria-label="Для кого">
-          {[{ slug: "", name: "Усі" }, ...audiences].map((a) => {
+        <div className="mt-3 flex flex-wrap gap-5 border-b border-line" role="group" aria-label={subsectionLabels(f.cat).group}>
+          {[{ slug: "", name: "Усі" }, ...groupsOf(f.cat)].map((a) => {
             const on = f.aud === a.slug;
             const n = a.slug ? counts[`${f.cat}/${a.slug}`] : counts[f.cat];
             return (
@@ -188,7 +188,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
         <ul className="mt-3 divide-y divide-line rounded-[6px] bg-white">
           {shown.map((p) => {
             const photo = p.image_url ?? p.images?.find(Boolean) ?? null;
-            const audience = audiences.find((a) => a.slug === p.audience);
+            const audience = getGroup(p.category, p.audience);
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap">
                 <Link
