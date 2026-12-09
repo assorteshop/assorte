@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
+import { Heart } from "@/components/brand/Heart";
 import { audiences, categories, hasSubsections } from "@/lib/categories";
 
 type Item = { href: string; label: string };
@@ -82,18 +83,25 @@ export function MobileMenu({ items }: { items: Item[] }) {
                 <button type="button" onClick={() => setLevel("main")} className="flex items-center gap-1 py-3 text-[14px] text-muted">
                   <ChevronLeft size={16} /> Меню
                 </button>
-                <ul>
-                  <li className="border-b border-line">
-                    <Link href="/catalog" onClick={close} className="block py-4 text-base">Усі товари</Link>
+                {/* Section buttons: 3D ovals with a heart, like in the catalogue (`.section-pill`). */}
+                <ul className="flex flex-col items-start gap-3 pb-2 pt-1">
+                  <li>
+                    <Link href="/catalog" onClick={close} className="section-pill text-base">
+                      <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
+                      Усі товари
+                    </Link>
                   </li>
                   {categories.map((c) => (
-                    <li key={c.slug} className="border-b border-line">
+                    <li key={c.slug}>
                       {hasSubsections(c.slug) ? (
-                        <button type="button" onClick={() => setLevel(c.slug)} className={row}>
-                          {c.name} <ChevronRight size={18} strokeWidth={1.5} className="text-muted" />
+                        <button type="button" onClick={() => setLevel(c.slug)} className="section-pill text-base">
+                          <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
+                          {c.name}
+                          <ChevronRight size={16} strokeWidth={1.5} className="-mr-1 text-muted" />
                         </button>
                       ) : (
-                        <Link href={`/catalog/${c.slug}`} onClick={close} className="block py-4 text-base">
+                        <Link href={`/catalog/${c.slug}`} onClick={close} className="section-pill text-base">
+                          <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
                           {c.name}
                         </Link>
                       )}
