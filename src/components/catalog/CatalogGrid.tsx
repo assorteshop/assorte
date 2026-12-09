@@ -29,7 +29,7 @@ export function CatalogGrid({
 
   return (
     <>
-      {withTypes && (
+      {withTypes && subtypes.length > 0 && (
         <div className="-mx-5 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
           <ul className="flex gap-2" aria-label={subsectionLabels(category).type}>
             <li>

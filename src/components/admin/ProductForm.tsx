@@ -186,21 +186,23 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
                 ))}
               </select>
             </label>
-            <label className={label}>
-              {subsectionLabels(category).type}
-              <select
-                key={`type-${category}-${group}`}
-                name="subtype"
-                required
-                defaultValue={typesOf(category, group).some((t) => t.slug === product?.subtype) ? product?.subtype ?? "" : ""}
-                className={field}
-              >
-                <option value="" disabled>Оберіть…</option>
-                {typesOf(category, group).map((t) => (
-                  <option key={t.slug} value={t.slug}>{t.name}</option>
-                ))}
-              </select>
-            </label>
+            {typesOf(category, group).length > 0 && (
+              <label className={label}>
+                {subsectionLabels(category).type}
+                <select
+                  key={`type-${category}-${group}`}
+                  name="subtype"
+                  required
+                  defaultValue={typesOf(category, group).some((t) => t.slug === product?.subtype) ? product?.subtype ?? "" : ""}
+                  className={field}
+                >
+                  <option value="" disabled>Оберіть…</option>
+                  {typesOf(category, group).map((t) => (
+                    <option key={t.slug} value={t.slug}>{t.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         )}
         <label className={label}>
