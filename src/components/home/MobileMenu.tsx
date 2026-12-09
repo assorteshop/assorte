@@ -9,7 +9,7 @@ type Item = { href: string; label: string };
 
 export function MobileMenu({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
-  // Like iPhone settings: «Каталог» slides to the categories, «Годинники» to «Для кого».
+  // Like iPhone settings: «Каталог» slides to the categories, «Час» to «Для кого».
   const [level, setLevel] = useState<"main" | "catalog" | string>("main");
 
   useEffect(() => {

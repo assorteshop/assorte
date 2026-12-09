@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
           ]
         : []),
       { source: "/articles", destination: "/blog", statusCode: 301 },
+      // «Спорт і актив» was removed on 9.12.2026: its old address leads to the whole catalogue.
+      { source: "/catalog/sport", destination: "/catalog", statusCode: 301 },
       { source: "/articles/:slug", destination: "/blog/:slug", statusCode: 301 },
     ];
   },

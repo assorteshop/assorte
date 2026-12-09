@@ -11,7 +11,6 @@ const PLACEHOLDER = /ВСТАВТЕ/;
 // Old category addresses used in briefs -> the real catalogue.
 const categoryAliases: Record<string, string> = {
   "tech-gadgets": "tech",
-  "sport-active": "sport",
   "gifts-discoveries": "gifts",
   "style-comfort": "style",
 };

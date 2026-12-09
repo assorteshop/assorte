@@ -62,7 +62,6 @@ const service = [
 ];
 
 const categoryTagline: Record<CategorySlug, string> = {
-  sport: "Спорт, активність і енергія",
   tech: "Корисні технології",
   gifts: "Незвичайні подарунки",
   style: "Стиль і комфорт",
