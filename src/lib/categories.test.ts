@@ -24,6 +24,13 @@ describe("categories", () => {
     expect(typesOf("touch", "gloves").map((t) => t.name)).toEqual(["Чоловічі рукавички", "Жіночі рукавички"]);
   });
 
+  it("renames the older sections and gives «Звук» two sub-sections without types", () => {
+    expect(categories.slice(4).map((c) => c.name)).toEqual(["Гаджет", "Подарунки", "Стиль", "Тепло", "Швидкість"]);
+    expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
+    expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика"]);
+    expect(typesOf("sound", "vinyl")).toEqual([]);
+  });
+
   it("keeps «Час» sub-sections and does not mix groups between sections", () => {
     expect(groupsOf("watches").map((g) => g.slug)).toEqual(["men", "women", "kids"]);
     expect(typesOf("watches", "men").map((t) => t.slug)).toEqual(["wrist", "smart", "accessories"]);

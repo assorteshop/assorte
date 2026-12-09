@@ -10,7 +10,7 @@ export type Category = {
 };
 
 // The four brand sections come first, in the brand order «Аромат · Час · Звук · Дотик» (9.12.2026);
-// the older sections follow unchanged.
+// the older sections follow (renamed 9.12.2026: Гаджет, Стиль, Тепло, Швидкість; slugs and addresses unchanged).
 export const categories: Category[] = [
   {
     slug: "aroma",
@@ -42,7 +42,7 @@ export const categories: Category[] = [
   },
   {
     slug: "tech",
-    name: "Tech і гаджети",
+    name: "Гаджет",
     eyebrow: "Tech & Gadgets",
     description:
       "Незвичайні корисні гаджети: повербанки, органайзери для техніки, компактні пристрої для щоденного життя. Ставка на дизайн і користь.",
@@ -56,21 +56,22 @@ export const categories: Category[] = [
   },
   {
     slug: "style",
-    name: "Стиль і комфорт",
+    name: "Стиль",
     eyebrow: "Style & Comfort",
     description:
       "Практичні аксесуари, сумки-муфти, речі для комфорту та сезонні знахідки.",
   },
   {
     slug: "climate",
-    name: "Кліматична техніка",
+    name: "Тепло",
     eyebrow: "Climate",
     description:
       "Техніка для комфортного клімату вдома й в офісі: обігрів, охолодження та свіже повітря.",
   },
   {
     slug: "auto",
-    name: "Авто і мото",
+    name: "Швидкість",
+    caption: "авто і мото",
     eyebrow: "Auto & Moto",
     description: "Корисні аксесуари та речі для автомобіля й мотоцикла.",
   },
@@ -83,7 +84,8 @@ export const categories: Category[] = [
 //   level 2 «type» (column subtype) is a row of switches on the page.
 // «Час»:   Для кого — Чоловікам / Жінкам / Дитячі; Тип — Наручні / Смарт / Аксесуари.
 // «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі.
-export type Audience = "men" | "women" | "kids" | "bags" | "gloves";
+// «Звук»:  Вініл / Музика (one level only: no «type», subtype stays empty).
+export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "vinyl" | "music";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
@@ -108,6 +110,15 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "accessories", name: "Аксесуари" },
     ],
   },
+  sound: {
+    groupLabel: "Розділ",
+    typeLabel: "Вид",
+    groups: [
+      { slug: "vinyl", name: "Вініл" },
+      { slug: "music", name: "Музика" },
+    ],
+    types: [],
+  },
   touch: {
     groupLabel: "Розділ",
     typeLabel: "Вид",
@@ -126,7 +137,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
   },
 };
 
-/** Categories that have sub-sections («Час», «Дотик»). */
+/** Categories that have sub-sections («Час», «Звук», «Дотик»). */
 export const hasSubsections = (slug: string | null | undefined) => Boolean(slug && slug in subsections);
 
 const subsectionsOf = (category: string | null | undefined) =>

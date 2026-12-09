@@ -71,13 +71,14 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     return { error: "Адреса сторінки: лише малі латинські літери, цифри та дефіси." };
   }
   if (!categories.some((c) => c.slug === category)) return { error: "Оберіть категорію." };
-  // «Час» and «Дотик»: both sub-section levels are required; other categories keep them empty.
+  // «Час», «Звук», «Дотик»: the sub-section is required, and the «type» too where the section has types.
   const sub = hasSubsections(category);
   const audience = sub ? text("audience") : "";
-  const subtype = sub ? text("subtype") : "";
+  const types = typesOf(category, text("audience"));
+  const subtype = sub && types.length ? text("subtype") : "";
   const labels = subsectionLabels(category);
   if (sub && !groupsOf(category).some((g) => g.slug === audience)) return { error: `Оберіть «${labels.group}».` };
-  if (sub && !typesOf(category, audience).some((t) => t.slug === subtype)) return { error: `Оберіть «${labels.type}».` };
+  if (sub && types.length && !types.some((t) => t.slug === subtype)) return { error: `Оберіть «${labels.type}».` };
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) {
     return { error: "Ціна має бути цілим числом у гривнях." };
   }
