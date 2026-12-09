@@ -1,4 +1,4 @@
-export type CategorySlug = "sport" | "tech" | "gifts" | "style" | "climate" | "auto" | "watches";
+export type CategorySlug = "tech" | "gifts" | "style" | "climate" | "auto" | "watches";
 
 export type Category = {
   slug: CategorySlug;
@@ -7,15 +7,7 @@ export type Category = {
   description: string;
 };
 
-// Order matters: Sport & Active leads the catalogue.
 export const categories: Category[] = [
-  {
-    slug: "sport",
-    name: "Спорт і актив",
-    eyebrow: "Sport & Active",
-    description:
-      "Аксесуари для тренувань, відновлення, бігу, фітнесу та подорожей.",
-  },
   {
     slug: "tech",
     name: "Tech і гаджети",
@@ -52,13 +44,13 @@ export const categories: Category[] = [
   },
   {
     slug: "watches",
-    name: "Годинники",
+    name: "Час",
     eyebrow: "Годинники",
     description: "Наручні та смарт-годинники для чоловіків, жінок і дітей, аксесуари до них.",
   },
 ];
 
-// «Годинники» has sub-sections: «Для кого» (its own page, /catalog/watches/men) and «Тип»
+// «Час» (slug watches, formerly «Годинники») has sub-sections: «Для кого» (its own page, /catalog/watches/men) and «Тип»
 // (switches on the page). Stored on products as `audience` and `subtype` (supabase/migration-watches.sql).
 export type Audience = "men" | "women" | "kids";
 export type Subtype = "wrist" | "smart" | "accessories";

@@ -1,37 +1,31 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
+import { SectionPill } from "./SectionPill";
 import { audiences, categories, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
 const audienceHref = (category: CategorySlug, a?: Audience) => `/catalog/${category}${a ? `/${a}` : ""}`;
 
-/** Computer: a quiet vertical list on the left; the open category shows its «Для кого» under it. */
+/** Computer: a vertical column of section pills on the left; the open category shows its «Для кого» under it. */
 export function CatalogSideNav({ active, audience }: Props) {
-  const item = (on: boolean) =>
-    `block py-2 text-[16px] transition-colors ${on ? "font-medium text-graphite" : "text-muted hover:text-graphite"}`;
-
   return (
     <nav aria-label="Категорії" className="sticky top-24">
-      <ul>
+      <ul className="space-y-2.5">
         <li>
-          <Link href="/catalog" className={item(!active)} aria-current={!active ? "page" : undefined}>
+          <SectionPill href="/catalog" active={!active} className="text-[15px]">
             Усі товари
-          </Link>
+          </SectionPill>
         </li>
         {categories.map((c) => {
           const open = active === c.slug;
           return (
             <li key={c.slug}>
-              <Link
-                href={`/catalog/${c.slug}`}
-                className={item(open)}
-                aria-current={open && !audience ? "page" : undefined}
-              >
+              <SectionPill href={`/catalog/${c.slug}`} active={open && !audience} className="text-[15px]">
                 {c.name}
-              </Link>
+              </SectionPill>
               {open && hasSubsections(c.slug) && (
-                <ul className="mb-2 ml-0.5 border-l border-line pl-4">
+                <ul className="mb-2 ml-4 mt-2 border-l border-line pl-4">
                   {audiences.map((a) => (
                     <li key={a.slug}>
                       <Link
@@ -57,26 +51,23 @@ export function CatalogSideNav({ active, audience }: Props) {
 
 /** Phone: the categories as a row of pills you swipe; for watches a second row with «Для кого». */
 export function CatalogPills({ active, audience }: Props) {
-  const pill = (on: boolean) =>
-    `whitespace-nowrap rounded-full border px-4 py-2 text-[14px] ${
-      on ? "border-graphite bg-graphite text-white" : "border-line bg-white"
-    }`;
   const row = "-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
   return (
     <div className="space-y-3 md:hidden">
       <ActivePillIntoView label="Категорії" className={`${row} relative`}>
-        <ul className="flex gap-2">
+        {/* py/pb: room for the pills' 3D shadow inside the scrolling row */}
+        <ul className="flex gap-2 pb-2 pt-0.5">
           <li>
-            <Link href="/catalog" className={pill(!active)} aria-current={!active ? "page" : undefined}>
+            <SectionPill href="/catalog" active={!active} className="text-[14px]">
               Усі товари
-            </Link>
+            </SectionPill>
           </li>
           {categories.map((c) => (
             <li key={c.slug}>
-              <Link href={`/catalog/${c.slug}`} className={pill(active === c.slug)} aria-current={active === c.slug ? "page" : undefined}>
+              <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} className="text-[14px]">
                 {c.name}
-              </Link>
+              </SectionPill>
             </li>
           ))}
         </ul>
