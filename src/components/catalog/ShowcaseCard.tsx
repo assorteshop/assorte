@@ -40,7 +40,7 @@ export function ShowcaseCard({ product, priority = false }: { product: ProductCa
 
   return (
     <article className="flex h-full flex-col text-center">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-[#ebe4dc]">
+      <div className="relative aspect-square overflow-hidden rounded-[32px] bg-[#ebe4dc]">
         <div
           ref={strip}
           onScroll={onScroll}
@@ -60,7 +60,7 @@ export function ShowcaseCard({ product, priority = false }: { product: ProductCa
                 fill
                 priority={priority && i === 0}
                 sizes="(min-width: 1280px) 28vw, (min-width: 640px) 40vw, 90vw"
-                className="object-cover transition-transform duration-700 group-hover/photo:scale-[1.03]"
+                className="object-contain transition-transform duration-700 group-hover/photo:scale-[1.03]"
               />
             </Link>
           ))}
