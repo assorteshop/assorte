@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { categories, getGroup, groupsOf, hasSubsections, typesOf } from "./categories";
+
+describe("categories", () => {
+  it("starts with the brand sections, each with a caption", () => {
+    expect(categories.slice(0, 4).map((c) => [c.name, c.caption])).toEqual([
+      ["Аромат", "парфуми"],
+      ["Час", "годинники"],
+      ["Звук", "вініл і музика"],
+      ["Дотик", "шкіра"],
+    ]);
+    expect(categories.some((c) => (c.slug as string) === "sport")).toBe(false);
+  });
+
+  it("«Дотик» has Сумки and Рукавички with their own kinds", () => {
+    expect(hasSubsections("touch")).toBe(true);
+    expect(groupsOf("touch").map((g) => g.name)).toEqual(["Сумки", "Рукавички"]);
+    expect(typesOf("touch", "bags").map((t) => t.name)).toEqual([
+      "Чоловічі сумки",
+      "Жіночі сумки",
+      "Дорожні сумки",
+      "Рюкзаки",
+    ]);
+    expect(typesOf("touch", "gloves").map((t) => t.name)).toEqual(["Чоловічі рукавички", "Жіночі рукавички"]);
+  });
+
+  it("keeps «Час» sub-sections and does not mix groups between sections", () => {
+    expect(groupsOf("watches").map((g) => g.slug)).toEqual(["men", "women", "kids"]);
+    expect(typesOf("watches", "men").map((t) => t.slug)).toEqual(["wrist", "smart", "accessories"]);
+    expect(getGroup("watches", "bags")).toBeUndefined();
+    expect(getGroup("touch", "men")).toBeUndefined();
+    expect(hasSubsections("aroma")).toBe(false);
+    expect(groupsOf("aroma")).toEqual([]);
+  });
+});

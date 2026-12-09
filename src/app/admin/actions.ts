@@ -8,7 +8,7 @@ import { parseSettingsForm } from "@/lib/settings-schema";
 import { plainTextOf, sanitizeRichText } from "@/lib/rich-text";
 import { ORDER_STATUSES } from "@/lib/order-message";
 import { listPath, newSortOrders, parseQuickPrice } from "@/lib/admin-products";
-import { audiences, categories, hasSubsections, subtypes } from "@/lib/categories";
+import { categories, groupsOf, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { moveInOrder, moveToPosition, orderValue, type MoveDir } from "@/lib/featured-order";
 import { createSupabaseServer, requireAdmin } from "@/lib/supabase-server";
 
@@ -71,12 +71,13 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     return { error: "Адреса сторінки: лише малі латинські літери, цифри та дефіси." };
   }
   if (!categories.some((c) => c.slug === category)) return { error: "Оберіть категорію." };
-  // Watches: «Для кого» and «Тип» are required; other categories keep them empty.
+  // «Час» and «Дотик»: both sub-section levels are required; other categories keep them empty.
   const sub = hasSubsections(category);
   const audience = sub ? text("audience") : "";
   const subtype = sub ? text("subtype") : "";
-  if (sub && !audiences.some((a) => a.slug === audience)) return { error: "Оберіть, для кого цей годинник." };
-  if (sub && !subtypes.some((t) => t.slug === subtype)) return { error: "Оберіть тип: наручні, смарт чи аксесуари." };
+  const labels = subsectionLabels(category);
+  if (sub && !groupsOf(category).some((g) => g.slug === audience)) return { error: `Оберіть «${labels.group}».` };
+  if (sub && !typesOf(category, audience).some((t) => t.slug === subtype)) return { error: `Оберіть «${labels.type}».` };
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) {
     return { error: "Ціна має бути цілим числом у гривнях." };
   }

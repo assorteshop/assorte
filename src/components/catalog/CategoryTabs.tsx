@@ -12,7 +12,7 @@ export function CategoryTabs({ active }: { active?: CategorySlug }) {
         </li>
         {categories.map((c) => (
           <li key={c.slug}>
-            <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} className="text-[13px]">
+            <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} caption={c.caption} className="text-[13px]">
               {c.name}
             </SectionPill>
           </li>

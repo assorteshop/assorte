@@ -147,3 +147,14 @@ body {
     color: #fff;
   }
 }
+
+/* The small caption after a section name («Аромат  парфуми»). */
+@layer components {
+  .section-pill .section-pill-caption {
+    font-size: 0.8em;
+    color: var(--color-muted);
+  }
+  .section-pill[aria-current="page"] .section-pill-caption {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}

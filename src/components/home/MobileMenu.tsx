@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Heart } from "@/components/brand/Heart";
-import { audiences, categories, hasSubsections } from "@/lib/categories";
+import { categories, groupsOf, hasSubsections } from "@/lib/categories";
 
 type Item = { href: string; label: string };
 
 export function MobileMenu({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
-  // Like iPhone settings: «Каталог» slides to the categories, «Час» to «Для кого».
+  // Like iPhone settings: «Каталог» slides to the categories, «Час» / «Дотик» to their sub-sections.
   const [level, setLevel] = useState<"main" | "catalog" | string>("main");
 
   useEffect(() => {
@@ -97,12 +97,14 @@ export function MobileMenu({ items }: { items: Item[] }) {
                         <button type="button" onClick={() => setLevel(c.slug)} className="section-pill text-base">
                           <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
                           {c.name}
+                          {c.caption && <span className="section-pill-caption">{c.caption}</span>}
                           <ChevronRight size={16} strokeWidth={1.5} className="-mr-1 text-muted" />
                         </button>
                       ) : (
                         <Link href={`/catalog/${c.slug}`} onClick={close} className="section-pill text-base">
                           <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
                           {c.name}
+                          {c.caption && <span className="section-pill-caption">{c.caption}</span>}
                         </Link>
                       )}
                     </li>
@@ -120,7 +122,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
                   <li className="border-b border-line">
                     <Link href={`/catalog/${sub.slug}`} onClick={close} className="block py-4 text-base">Усі</Link>
                   </li>
-                  {audiences.map((a) => (
+                  {groupsOf(sub.slug).map((a) => (
                     <li key={a.slug} className="border-b border-line">
                       <Link href={`/catalog/${sub.slug}/${a.slug}`} onClick={close} className="block py-4 text-base">
                         {a.name}

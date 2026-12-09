@@ -3,20 +3,18 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { SiteShell } from "@/components/SiteShell";
-import { audiences, categories, getAudience, getCategory, hasSubsections } from "@/lib/categories";
+import { categories, getCategory, getGroup, groupsOf } from "@/lib/categories";
 
-// «Для кого» pages of a category with sub-sections: /catalog/watches/men, /women, /kids.
+// Level-1 sub-section pages: /catalog/watches/men, /women, /kids; /catalog/touch/bags, /gloves.
 export function generateStaticParams() {
-  return categories
-    .filter((c) => hasSubsections(c.slug))
-    .flatMap((c) => audiences.map((a) => ({ category: c.slug, audience: a.slug })));
+  return categories.flatMap((c) => groupsOf(c.slug).map((g) => ({ category: c.slug, audience: g.slug })));
 }
 
 async function resolve(props: PageProps<"/catalog/[category]/[audience]">) {
   const params = await props.params;
   const category = getCategory(params.category);
-  const audience = getAudience(params.audience);
-  return category && audience && hasSubsections(category.slug) ? { category, audience } : null;
+  const audience = category ? getGroup(category.slug, params.audience) : undefined;
+  return category && audience ? { category, audience } : null;
 }
 
 export async function generateMetadata(props: PageProps<"/catalog/[category]/[audience]">): Promise<Metadata> {
