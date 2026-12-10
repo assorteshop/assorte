@@ -19,7 +19,8 @@ import { OldPrice } from "@/components/catalog/OldPrice";
 import { BUY_ROW_ID, StickyBuyBar } from "@/components/cart/StickyBuyBar";
 import { getArticleForProduct } from "@/lib/articles";
 import { currentPaymentOptions } from "@/lib/payments-server";
-import { getProductBySlug, getVariants } from "@/lib/products";
+import { getProductBySlug, getVariants, isZherebLive } from "@/lib/products";
+import { VinylListen, VinylMood, VinylPassport } from "@/components/product/VinylDetails";
 import { richTextToHtml } from "@/lib/rich-text";
 import { getProductReviews } from "@/lib/reviews";
 import { descriptionSnippet, productJsonLd } from "@/lib/seo";
@@ -50,10 +51,11 @@ async function Content(props: PageProps<"/products/[slug]">) {
   if (isZherebArticle(product.article)) redirect("/zhereb");
   const category = product.category ? getCategory(product.category) : undefined;
   const descriptionHtml = richTextToHtml(product.description);
-  const [variants, guide, reviews] = await Promise.all([
+  const [variants, guide, reviews, zherebOn] = await Promise.all([
     getVariants(product.article),
     getArticleForProduct(product.id),
     getProductReviews(product.id),
+    product.vinyl?.mood ? isZherebLive() : Promise.resolve(false),
   ]);
 
   return (
@@ -96,6 +98,7 @@ async function Content(props: PageProps<"/products/[slug]">) {
           )}
           <h1 className="mt-2 text-[32px] leading-tight md:text-[40px]">{product.name}</h1>
           {product.tagline && <p className="mt-2 text-[15px] text-muted">{product.tagline}</p>}
+          <VinylMood vinyl={product.vinyl} zherebOn={zherebOn} />
 
           {variants.length > 1 && (
             <div className="mt-6">
@@ -144,6 +147,8 @@ async function Content(props: PageProps<"/products/[slug]">) {
 
           <ReviewsSummaryLink count={reviews.count} average={reviews.average} />
 
+          <VinylPassport vinyl={product.vinyl} />
+
           <DeliveryPayment pay={currentPaymentOptions()} />
 
           {guide && (
@@ -182,6 +187,7 @@ async function Content(props: PageProps<"/products/[slug]">) {
             }
             reviews={<ReviewsPanel slug={product.slug} reviews={reviews} />}
           />
+          <VinylListen vinyl={product.vinyl} name={product.name} />
         </section>
       </div>
       {/* Room on phones so the sticky «Додати в кошик» bar never covers the end of the page. */}

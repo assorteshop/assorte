@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { saveProduct, type FormState } from "@/app/admin/actions";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { vinylMoods, type VinylInfo } from "@/lib/vinyl";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { fromPriceRow } from "@/lib/sale-price";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
@@ -30,12 +31,14 @@ type Product = {
   audience?: string | null;
   subtype?: string | null;
   decade?: string | null;
+  vinyl?: VinylInfo | null;
   sort_order: number;
 };
 
 const initial: FormState = { error: null };
 const field = "mt-1.5 w-full rounded-[4px] border border-line bg-white px-4 text-[14px] h-12";
 const label = "block text-[13px]";
+const area = "mt-1.5 w-full rounded-[4px] border border-line bg-white px-4 py-3 text-[14px]";
 
 const translit: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ie", ж: "zh", з: "z", и: "y",
@@ -218,6 +221,7 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
             )}
           </div>
         )}
+        {hasDecade(category, group) && <VinylFields vinyl={product?.vinyl} />}
         <label className={label}>
           Ціна, грн
           <input name="price_uah" type="number" min={0} step={1} required defaultValue={prices?.regular ?? ""} className={field} />
@@ -378,5 +382,51 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
         </button>
       </div>
     </form>
+  );
+}
+
+// «Пластинка»: the vinyl card fields (src/lib/vinyl.ts). All optional; an empty one is not shown on the site.
+function VinylFields({ vinyl }: { vinyl?: VinylInfo | null }) {
+  const v = vinyl ?? {};
+  const input = (key: keyof VinylInfo, title: string, placeholder = "", type = "text") => (
+    <label className={label}>
+      {title}
+      <input name={`vinyl_${key}`} type={type} defaultValue={v[key] ?? ""} placeholder={placeholder} className={field} />
+    </label>
+  );
+  return (
+    <fieldset className="grid gap-4 rounded-[6px] bg-white p-4 md:col-span-2 md:grid-cols-2">
+      <legend className="px-1 text-[13px] font-medium">Пластинка (необовʼязково, порожні поля не показуються)</legend>
+      {input("original_year", "Рік оригіналу", "1985", "number")}
+      {input("press_year", "Рік цього пресу", "2020", "number")}
+      {input("press_country", "Країна пресу", "Нідерланди")}
+      {input("label", "Лейбл", "Vertigo")}
+      {input("catalog_no", "Каталожний №", "0602508771414")}
+      {input("weight", "Вага", "180 г")}
+      {input("color", "Колір вінілу", "Чорний")}
+      {input("condition", "Стан", "New, Sealed")}
+      <label className={`${label} md:col-span-2`}>
+        Кому підійде
+        <textarea name="vinyl_for_whom" rows={3} defaultValue={v.for_whom ?? ""} placeholder="Тим, хто…" className={area} />
+      </label>
+      <label className={`${label} md:col-span-2`}>
+        Треклист (одна доріжка в рядку)
+        <textarea name="vinyl_tracklist" rows={6} defaultValue={v.tracklist ?? ""} placeholder={"A1 So Far Away\nA2 Money for Nothing"} className={area} />
+      </label>
+      <label className={label}>
+        Spotify: посилання на альбом
+        <input name="vinyl_spotify_url" type="url" defaultValue={v.spotify_url ?? ""} placeholder="https://open.spotify.com/album/…" className={field} />
+        <span className="mt-1 block text-[12px] text-muted">На сторінці буде офіційний плеєр Spotify. Власні аудіо-фрагменти не завантажуємо.</span>
+      </label>
+      <label className={label}>
+        Настрій «Жереба»
+        <select name="vinyl_mood" defaultValue={v.mood ?? ""} className={field}>
+          <option value="">Без настрою</option>
+          {vinylMoods.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+      </label>
+    </fieldset>
   );
 }

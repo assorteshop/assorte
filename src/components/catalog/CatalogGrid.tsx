@@ -13,14 +13,17 @@ export function CatalogGrid({
   category,
   group,
   withTypes = false,
+  zherebOn = false,
 }: {
   products: ProductCardData[];
   category?: string;
   group?: string;
   withTypes?: boolean;
+  /** «Жереб →» only while /zhereb is on sale, otherwise it would lead to a 404. */
+  zherebOn?: boolean;
 }) {
   const subtypes = typesOf(category, group);
-  const links = linksOf(category, group);
+  const links = linksOf(category, group).filter((l) => zherebOn || l.href !== "/zhereb");
   const [type, setType] = useState<Subtype | null>(null);
   const [picked, setDecade] = useState<Decade | null>(null);
   const ofType = type ? products.filter((p) => p.subtype === type) : products;

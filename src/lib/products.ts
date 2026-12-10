@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { categories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
-import { isZherebArticle, ZHEREB_ARTICLE, type ZherebVariant } from "./zhereb";
+import { zhereb } from "@/content/zhereb";
+import type { VinylInfo } from "./vinyl";
+import { isZherebArticle, isZherebOn, ZHEREB_ARTICLE, type ZherebVariant } from "./zhereb";
 
 export type Product = {
   id: string;
@@ -27,13 +29,15 @@ export type Product = {
   subtype?: Subtype | null;
   /** Vinyl only: «Епоха», the decade of the original release. */
   decade?: Decade | null;
+  /** Vinyl only: edition passport, «Кому підійде», tracklist, Spotify, mood (see src/lib/vinyl.ts). */
+  vinyl?: VinylInfo | null;
 };
 
 // A catalogue card: all products sharing one article collapse into a single card.
 export type ProductCardData = Product & { variantCount: number; priceFrom: boolean };
 
 const columns =
-  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype, decade";
+  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype, decade, vinyl";
 
 // Shown only while Supabase is not configured, so the layout can be reviewed.
 // Names, taglines and prices come from the approved homepage design.
@@ -360,4 +364,10 @@ export async function getZherebVariants(): Promise<ZherebVariant[]> {
     return [];
   }
   return (data ?? []) as ZherebVariant[];
+}
+
+/** «Жереб» is on sale (its page /zhereb exists): same rule as the page itself. */
+export async function isZherebLive(): Promise<boolean> {
+  const variants = await getZherebVariants();
+  return isZherebOn(zhereb.tiers.items.map((x) => x.id), zhereb.moods.items.map((m) => m.name), variants);
 }
