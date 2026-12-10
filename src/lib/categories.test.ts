@@ -41,12 +41,19 @@ describe("categories", () => {
     expect(hasDecade("sound", "music")).toBe(false);
   });
 
+  it("«Аромат» has Для чоловіків / Для жінок without types", () => {
+    expect(hasSubsections("aroma")).toBe(true);
+    expect(groupsOf("aroma").map((g) => [g.slug, g.name])).toEqual([["men", "Для чоловіків"], ["women", "Для жінок"]]);
+    expect(typesOf("aroma", "men")).toEqual([]);
+    expect(getGroup("aroma", "kids")).toBeUndefined();
+  });
+
   it("keeps «Час» sub-sections and does not mix groups between sections", () => {
     expect(groupsOf("watches").map((g) => g.slug)).toEqual(["men", "women", "kids"]);
     expect(typesOf("watches", "men").map((t) => t.slug)).toEqual(["wrist", "smart", "accessories"]);
     expect(getGroup("watches", "bags")).toBeUndefined();
     expect(getGroup("touch", "men")).toBeUndefined();
-    expect(hasSubsections("aroma")).toBe(false);
-    expect(groupsOf("aroma")).toEqual([]);
+    expect(hasSubsections("tech")).toBe(false);
+    expect(groupsOf("tech")).toEqual([]);
   });
 });
