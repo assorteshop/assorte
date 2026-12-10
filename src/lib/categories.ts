@@ -84,16 +84,19 @@ export const categories: Category[] = [
 //   level 2 «type» (column subtype) is a row of switches on the page.
 // «Час»:   Для кого — Чоловікам / Жінкам / Дитячі; Тип — Наручні / Смарт / Аксесуари.
 // «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі.
-// «Звук»:  Вініл / Музика (one level only: no «type», subtype stays empty).
+// «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
 export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "vinyl" | "music";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
-  | "men-gloves" | "women-gloves";
+  | "men-gloves" | "women-gloves"
+  | "rock" | "jazz-funk-soul" | "classical";
 
 export type Group = { slug: Audience; name: string };
 export type TypeItem = { slug: Subtype; name: string; group?: Audience };
-type Subsections = { groupLabel: string; typeLabel: string; groups: Group[]; types: TypeItem[] };
+/** A switch in the row that opens another page instead of filtering («Жереб» in «Вініл»). */
+export type TypeLink = { name: string; href: string; group: Audience };
+type Subsections = { groupLabel: string; typeLabel: string; groups: Group[]; types: TypeItem[]; links?: TypeLink[] };
 
 const subsections: Partial<Record<CategorySlug, Subsections>> = {
   watches: {
@@ -117,7 +120,13 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "vinyl", name: "Вініл" },
       { slug: "music", name: "Музика" },
     ],
-    types: [],
+    // 10.12.2026: genre shelves in «Вініл». «Жереб» has its own page, so it is a link, not a filter.
+    types: [
+      { slug: "rock", name: "Рок", group: "vinyl" },
+      { slug: "jazz-funk-soul", name: "Джаз, фанк, соул", group: "vinyl" },
+      { slug: "classical", name: "Класика", group: "vinyl" },
+    ],
+    links: [{ name: "Жереб", href: "/zhereb", group: "vinyl" }],
   },
   touch: {
     groupLabel: "Розділ",
@@ -149,6 +158,25 @@ export const groupsOf = (category: string | null | undefined): Group[] => subsec
 /** Level 2 of a category; with a group, only the types of that group. */
 export const typesOf = (category: string | null | undefined, group?: string | null): TypeItem[] =>
   (subsectionsOf(category)?.types ?? []).filter((t) => !group || !t.group || t.group === group);
+
+/** Switches that lead to another page, for this group only. */
+export const linksOf = (category: string | null | undefined, group?: string | null): TypeLink[] =>
+  (subsectionsOf(category)?.links ?? []).filter((l) => l.group === group);
+
+// «Епоха» of a record: the decade of the original release (for classical, of the recording),
+// stored on products as `decade` (supabase/migration-vinyl-shelves.sql). A filter, not a menu section.
+export const decades = [
+  { slug: "50-60s", name: "50–60-ті" },
+  { slug: "70s", name: "70-ті" },
+  { slug: "80s", name: "80-ті" },
+  { slug: "90s", name: "90-ті" },
+  { slug: "2000s", name: "2000-ні+" },
+] as const;
+export type Decade = (typeof decades)[number]["slug"];
+
+/** Only vinyl records carry a decade. */
+export const hasDecade = (category: string | null | undefined, group: string | null | undefined) =>
+  category === "sound" && group === "vinyl";
 
 /** Labels for the admin form and navigation: «Для кого» / «Тип» or «Розділ» / «Вид». */
 export const subsectionLabels = (category: string | null | undefined) => ({

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { saveProduct, type FormState } from "@/app/admin/actions";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { categories, groupsOf, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
+import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { fromPriceRow } from "@/lib/sale-price";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
 
@@ -29,6 +29,7 @@ type Product = {
   mono_parts?: boolean | null;
   audience?: string | null;
   subtype?: string | null;
+  decade?: string | null;
   sort_order: number;
 };
 
@@ -201,6 +202,18 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
                     <option key={t.slug} value={t.slug}>{t.name}</option>
                   ))}
                 </select>
+              </label>
+            )}
+            {hasDecade(category, group) && (
+              <label className={label}>
+                Епоха (необовʼязково)
+                <select name="decade" defaultValue={product?.decade ?? ""} className={field}>
+                  <option value="">Не вказано</option>
+                  {decades.map((d) => (
+                    <option key={d.slug} value={d.slug}>{d.name}</option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-[12px] text-muted">Десятиліття оригінального виходу альбому (для класики — запису).</span>
               </label>
             )}
           </div>

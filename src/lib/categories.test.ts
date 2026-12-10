@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categories, getGroup, groupsOf, hasSubsections, typesOf } from "./categories";
+import { categories, decades, getGroup, groupsOf, hasDecade, hasSubsections, linksOf, typesOf } from "./categories";
 
 describe("categories", () => {
   it("starts with the brand sections, each with a caption", () => {
@@ -28,7 +28,17 @@ describe("categories", () => {
     expect(categories.slice(4).map((c) => c.name)).toEqual(["Швидкість", "Гаджет", "Подарунки", "Стиль", "Тепло"]);
     expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
     expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика"]);
-    expect(typesOf("sound", "vinyl")).toEqual([]);
+    expect(typesOf("sound", "music")).toEqual([]);
+  });
+
+  it("«Вініл» has genre shelves, a «Жереб» link and decades; «Музика» has none", () => {
+    expect(typesOf("sound", "vinyl").map((t) => t.name)).toEqual(["Рок", "Джаз, фанк, соул", "Класика"]);
+    expect(linksOf("sound", "vinyl")).toEqual([{ name: "Жереб", href: "/zhereb", group: "vinyl" }]);
+    expect(linksOf("sound", "music")).toEqual([]);
+    expect(linksOf("touch", "bags")).toEqual([]);
+    expect(decades.map((d) => d.name)).toEqual(["50–60-ті", "70-ті", "80-ті", "90-ті", "2000-ні+"]);
+    expect(hasDecade("sound", "vinyl")).toBe(true);
+    expect(hasDecade("sound", "music")).toBe(false);
   });
 
   it("keeps «Час» sub-sections and does not mix groups between sections", () => {
