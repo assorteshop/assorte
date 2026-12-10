@@ -84,6 +84,7 @@ export const categories: Category[] = [
 //   level 2 «type» (column subtype) is a row of switches on the page.
 // «Час»:   Для кого — Чоловікам / Жінкам / Дитячі; Тип — Наручні / Смарт / Аксесуари.
 // «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі.
+// «Аромат»: Для чоловіків / Для жінок (audience men / women, no «type»).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
 export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "vinyl" | "music";
 export type Subtype =
@@ -99,6 +100,16 @@ export type TypeLink = { name: string; href: string; group: Audience };
 type Subsections = { groupLabel: string; typeLabel: string; groups: Group[]; types: TypeItem[]; links?: TypeLink[] };
 
 const subsections: Partial<Record<CategorySlug, Subsections>> = {
+  // 10.12.2026: «Аромат» — Для чоловіків / Для жінок (one level, no «type»).
+  aroma: {
+    groupLabel: "Для кого",
+    typeLabel: "Тип",
+    groups: [
+      { slug: "men", name: "Для чоловіків" },
+      { slug: "women", name: "Для жінок" },
+    ],
+    types: [],
+  },
   watches: {
     groupLabel: "Для кого",
     typeLabel: "Тип",
@@ -146,7 +157,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
   },
 };
 
-/** Categories that have sub-sections («Час», «Звук», «Дотик»). */
+/** Categories that have sub-sections («Аромат», «Час», «Звук», «Дотик»). */
 export const hasSubsections = (slug: string | null | undefined) => Boolean(slug && slug in subsections);
 
 const subsectionsOf = (category: string | null | undefined) =>
