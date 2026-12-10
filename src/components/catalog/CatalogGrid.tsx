@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { typesOf, subsectionLabels, type Subtype } from "@/lib/categories";
+import { decades, linksOf, typesOf, subsectionLabels, type Decade, type Subtype } from "@/lib/categories";
 import type { ProductCardData } from "@/lib/products";
 import { ShowcaseCard } from "./ShowcaseCard";
 
@@ -19,11 +20,22 @@ export function CatalogGrid({
   withTypes?: boolean;
 }) {
   const subtypes = typesOf(category, group);
+  const links = linksOf(category, group);
   const [type, setType] = useState<Subtype | null>(null);
-  const shown = type ? products.filter((p) => p.subtype === type) : products;
+  const [picked, setDecade] = useState<Decade | null>(null);
+  const ofType = type ? products.filter((p) => p.subtype === type) : products;
+  // Only the decades that have records on this shelf, so a switch never leads to an empty shelf.
+  const eras = decades.filter((d) => ofType.some((p) => p.decade === d.slug));
+  const decade = eras.some((d) => d.slug === picked) ? picked : null;
+  const shown = decade ? ofType.filter((p) => p.decade === decade) : ofType;
 
   const chip = (on: boolean) =>
     `whitespace-nowrap rounded-full border px-5 py-2.5 text-[14px] transition-colors ${
+      on ? "border-graphite bg-graphite text-white" : "border-line bg-white hover:border-graphite"
+    }`;
+
+  const era = (on: boolean) =>
+    `whitespace-nowrap rounded-full border px-4 py-1.5 text-[13px] transition-colors ${
       on ? "border-graphite bg-graphite text-white" : "border-line bg-white hover:border-graphite"
     }`;
 
@@ -41,6 +53,32 @@ export function CatalogGrid({
               <li key={t.slug}>
                 <button type="button" onClick={() => setType(t.slug)} aria-pressed={type === t.slug} className={chip(type === t.slug)}>
                   {t.name}
+                </button>
+              </li>
+            ))}
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={`inline-block ${chip(false)}`}>
+                  {l.name} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {eras.length > 0 && (
+        <div className="-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className="flex items-center gap-2" aria-label="Епоха">
+            <li className="pr-1 text-[13px] text-muted">Епоха</li>
+            <li>
+              <button type="button" onClick={() => setDecade(null)} aria-pressed={decade === null} className={era(decade === null)}>
+                Усі
+              </button>
+            </li>
+            {eras.map((d) => (
+              <li key={d.slug}>
+                <button type="button" onClick={() => setDecade(d.slug)} aria-pressed={decade === d.slug} className={era(decade === d.slug)}>
+                  {d.name}
                 </button>
               </li>
             ))}

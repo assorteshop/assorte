@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { categories, type Audience, type CategorySlug, type Subtype } from "./categories";
+import { categories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
 import { isZherebArticle, ZHEREB_ARTICLE, type ZherebVariant } from "./zhereb";
 
@@ -25,13 +25,15 @@ export type Product = {
   /** Watches only: «Для кого» and «Тип» (see src/lib/categories.ts). */
   audience?: Audience | null;
   subtype?: Subtype | null;
+  /** Vinyl only: «Епоха», the decade of the original release. */
+  decade?: Decade | null;
 };
 
 // A catalogue card: all products sharing one article collapse into a single card.
 export type ProductCardData = Product & { variantCount: number; priceFrom: boolean };
 
 const columns =
-  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype";
+  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype, decade";
 
 // Shown only while Supabase is not configured, so the layout can be reviewed.
 // Names, taglines and prices come from the approved homepage design.
