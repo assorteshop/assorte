@@ -8,6 +8,7 @@ import { parseSettingsForm } from "@/lib/settings-schema";
 import { plainTextOf, sanitizeRichText } from "@/lib/rich-text";
 import { ORDER_STATUSES } from "@/lib/order-message";
 import { listPath, newSortOrders, parseQuickPrice } from "@/lib/admin-products";
+import { parseVinylInfo } from "@/lib/vinyl";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { moveInOrder, moveToPosition, orderValue, type MoveDir } from "@/lib/featured-order";
 import { createSupabaseServer, requireAdmin } from "@/lib/supabase-server";
@@ -81,6 +82,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   if (sub && types.length && !types.some((t) => t.slug === subtype)) return { error: `Оберіть «${labels.type}».` };
   const decade = hasDecade(category, audience) ? text("decade") : "";
   if (decade && !decades.some((d) => d.slug === decade)) return { error: "Оберіть «Епоху» зі списку." };
+  const vinylParsed = hasDecade(category, audience) ? parseVinylInfo((k) => text(`vinyl_${k}`)) : { value: null };
+  if ("error" in vinylParsed) return { error: vinylParsed.error };
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) {
     return { error: "Ціна має бути цілим числом у гривнях." };
   }
@@ -143,6 +146,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     audience: audience || null,
     subtype: subtype || null,
     decade: decade || null,
+    vinyl: vinylParsed.value,
     article: article || null,
     variant_label: article ? variantLabel || null : null,
     colors,

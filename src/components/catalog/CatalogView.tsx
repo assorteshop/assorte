@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getCategory, getGroup, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
-import { getProducts } from "@/lib/products";
+import { getProducts, isZherebLive } from "@/lib/products";
 import { ArticleCardView } from "@/components/blog/ArticleCardView";
 import { getArticlesByCategory } from "@/lib/articles";
 import { CatalogGrid } from "./CatalogGrid";
@@ -8,8 +8,10 @@ import { CatalogPills, CatalogSideNav } from "./CatalogNav";
 import { SearchBox } from "./SearchBox";
 
 async function Grid({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
-  const products = await getProducts(category, audience);
-  return <CatalogGrid products={products} category={category} group={audience} withTypes={hasSubsections(category)} />;
+  const [products, zherebOn] = await Promise.all([getProducts(category, audience), isZherebLive()]);
+  return (
+    <CatalogGrid products={products} category={category} group={audience} withTypes={hasSubsections(category)} zherebOn={zherebOn} />
+  );
 }
 
 async function CategoryArticles({ category }: { category: CategorySlug }) {
