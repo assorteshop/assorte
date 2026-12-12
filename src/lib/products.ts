@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { categories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
+import { categories, shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
 import { zhereb } from "@/content/zhereb";
 import type { VinylInfo } from "./vinyl";
@@ -104,6 +104,12 @@ function lifetime() {
 export const withoutZhereb = <T extends { article?: string | null }>(rows: T[]) =>
   rows.filter((p) => !isZherebArticle(p.article));
 
+// Products of hidden sections (Швидкість, Гаджет, Стиль, Тепло since 12.12.2026) stay in the database
+// and keep their own pages, but do not show in search, «Новинки» or «Популярні».
+const hiddenSlugs = new Set<string>(categories.filter((c) => c.hidden).map((c) => c.slug));
+export const withoutHiddenSections = <T extends { category?: string | null }>(rows: T[]) =>
+  rows.filter((p) => !p.category || !hiddenSlugs.has(p.category));
+
 export function collapseVariants(products: Product[]): ProductCardData[] {
   const groups = new Map<string, Product[]>();
   const order: string[] = [];
@@ -141,13 +147,13 @@ export async function getFeaturedProducts(limit = 12): Promise<ProductCardData[]
     .eq("is_featured", true)
     .order("featured_order", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true })
-    .limit(60);
+    .limit(120);
 
   if (error) {
     console.error("[assorte] featured products query failed:", error.message);
     return [];
   }
-  return collapseVariants(withoutZhereb(data ?? [])).slice(0, limit);
+  return collapseVariants(withoutHiddenSections(withoutZhereb(data ?? []))).slice(0, limit);
 }
 
 export async function getProducts(category?: CategorySlug, audience?: Audience): Promise<ProductCardData[]> {
@@ -186,13 +192,13 @@ export async function getNewProducts(limit = 12): Promise<ProductCardData[]> {
     .select(columns)
     .eq("is_published", true)
     .order("created_at", { ascending: false })
-    .limit(60);
+    .limit(120);
 
   if (error) {
     console.error("[assorte] new products query failed:", error.message);
     return [];
   }
-  return collapseVariants(withoutZhereb(data ?? [])).slice(0, limit);
+  return collapseVariants(withoutHiddenSections(withoutZhereb(data ?? []))).slice(0, limit);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -259,7 +265,7 @@ export async function searchProducts(query: string): Promise<ProductCardData[]> 
   if (words.length === 0) return [];
 
   const categoryHits = (word: string) =>
-    categories.filter((c) => c.name.toLowerCase().includes(word)).map((c) => c.slug);
+    shownCategories.filter((c) => c.name.toLowerCase().includes(word)).map((c) => c.slug);
 
   if (!supabase) {
     const hit = (p: Product, w: string) =>
@@ -287,7 +293,7 @@ export async function searchProducts(query: string): Promise<ProductCardData[]> 
   }
 
   // Name matches first, then everything else in catalogue order.
-  const rows = withoutZhereb((data ?? []) as Product[]);
+  const rows = withoutHiddenSections(withoutZhereb((data ?? []) as Product[]));
   const score = (p: Product) => (words.every((w) => p.name.toLowerCase().includes(w)) ? 0 : 1);
   return collapseVariants([...rows].sort((a, b) => score(a) - score(b)));
 }
