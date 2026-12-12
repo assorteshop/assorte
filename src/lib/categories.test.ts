@@ -14,7 +14,7 @@ describe("categories", () => {
 
   it("«Дотик» has Сумки and Рукавички with their own kinds", () => {
     expect(hasSubsections("touch")).toBe(true);
-    expect(groupsOf("touch").map((g) => g.name)).toEqual(["Сумки", "Рукавички"]);
+    expect(groupsOf("touch").map((g) => g.name)).toEqual(["Сумки", "Рукавички", "Аксесуари"]);
     expect(typesOf("touch", "bags").map((t) => t.name)).toEqual([
       "Чоловічі сумки",
       "Жіночі сумки",
@@ -22,6 +22,7 @@ describe("categories", () => {
       "Рюкзаки",
     ]);
     expect(typesOf("touch", "gloves").map((t) => t.name)).toEqual(["Чоловічі рукавички", "Жіночі рукавички"]);
+    expect(typesOf("touch", "accessories").map((t) => t.name)).toEqual(["Ремені", "Гаманці"]);
   });
 
   it("renames the older sections and gives «Звук» two sub-sections without types", () => {

@@ -83,14 +83,16 @@ export const categories: Category[] = [
 //   level 1 «group» (column audience) has its own page: /catalog/watches/men, /catalog/touch/bags;
 //   level 2 «type» (column subtype) is a row of switches on the page.
 // «Час»:   Для кого — Чоловікам / Жінкам / Дитячі; Тип — Наручні / Смарт / Аксесуари.
-// «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі.
+// «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі;
+//          Аксесуари — Ремені / Гаманці (12.12.2026).
 // «Аромат»: Для чоловіків / Для жінок (audience men / women, no «type»).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
-export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "vinyl" | "music";
+export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "vinyl" | "music";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
   | "men-gloves" | "women-gloves"
+  | "belts" | "wallets"
   | "rock" | "jazz-funk-soul" | "classical";
 
 export type Group = { slug: Audience; name: string };
@@ -145,6 +147,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
     groups: [
       { slug: "bags", name: "Сумки" },
       { slug: "gloves", name: "Рукавички" },
+      { slug: "accessories", name: "Аксесуари" },
     ],
     types: [
       { slug: "men-bags", name: "Чоловічі сумки", group: "bags" },
@@ -153,6 +156,8 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "backpacks", name: "Рюкзаки", group: "bags" },
       { slug: "men-gloves", name: "Чоловічі рукавички", group: "gloves" },
       { slug: "women-gloves", name: "Жіночі рукавички", group: "gloves" },
+      { slug: "belts", name: "Ремені", group: "accessories" },
+      { slug: "wallets", name: "Гаманці", group: "accessories" },
     ],
   },
 };
