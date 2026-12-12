@@ -14,7 +14,7 @@ describe("categories", () => {
 
   it("«Дотик» has Сумки and Рукавички with their own kinds", () => {
     expect(hasSubsections("touch")).toBe(true);
-    expect(groupsOf("touch").map((g) => g.name)).toEqual(["Сумки", "Рукавички", "Аксесуари"]);
+    expect(groupsOf("touch").map((g) => g.name)).toEqual(["Сумки", "Рукавички", "Аксесуари", "Майстерня"]);
     expect(typesOf("touch", "bags").map((t) => t.name)).toEqual([
       "Чоловічі сумки",
       "Жіночі сумки",

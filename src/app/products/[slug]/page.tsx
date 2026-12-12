@@ -13,6 +13,8 @@ import { ExpandableText } from "@/components/product/ExpandableText";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteShell } from "@/components/SiteShell";
 import { getShownCategory } from "@/lib/categories";
+import { isHandmade } from "@/lib/handmade";
+import { HandmadeNote } from "@/components/catalog/HandmadeNote";
 import { formatUah } from "@/lib/format";
 import { oldPriceOf } from "@/lib/sale-price";
 import { OldPrice } from "@/components/catalog/OldPrice";
@@ -98,11 +100,12 @@ async function Content(props: PageProps<"/products/[slug]">) {
           )}
           <h1 className="mt-2 text-[32px] leading-tight md:text-[40px]">{product.name}</h1>
           {product.tagline && <p className="mt-2 text-[15px] text-muted">{product.tagline}</p>}
+          {isHandmade(product) && <HandmadeNote className="mt-4" />}
           <VinylMood vinyl={product.vinyl} zherebOn={zherebOn} />
 
           {variants.length > 1 && (
             <div className="mt-6">
-              <p className="text-[13px] text-muted">Варіант</p>
+              <p className="text-[13px] text-muted">{isHandmade(product) ? "Розмір" : "Варіант"}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {variants.map((v) => (
                   <li key={v.slug}>

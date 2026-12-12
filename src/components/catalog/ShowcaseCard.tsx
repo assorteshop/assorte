@@ -7,7 +7,9 @@ import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { PartsButton } from "@/components/cart/PartsButton";
 import { OldPrice } from "@/components/catalog/OldPrice";
 import { SaleCorner } from "@/components/catalog/SaleCorner";
+import { HandmadeNote } from "@/components/catalog/HandmadeNote";
 import { formatUah } from "@/lib/format";
+import { isHandmade } from "@/lib/handmade";
 import type { ProductCardData } from "@/lib/products";
 import { oldPriceOf } from "@/lib/sale-price";
 import { productAlt } from "@/lib/seo";
@@ -95,6 +97,7 @@ export function ShowcaseCard({ product, priority = false }: { product: ProductCa
           </Link>
         </h3>
         {product.tagline && <p className="mt-2 line-clamp-2 max-w-[34ch] text-[15px] leading-snug text-muted">{product.tagline}</p>}
+        {isHandmade(product) && <HandmadeNote className="mt-3" />}
         <div className="mt-auto pt-4">
           {oldPrice !== null && <OldPrice value={oldPrice} className="mx-auto mb-1.5 block w-fit text-[15px]" />}
           <p className={`text-[17px] font-medium ${oldPrice !== null ? "text-red" : ""}`}>
@@ -107,7 +110,7 @@ export function ShowcaseCard({ product, priority = false }: { product: ProductCa
                 href={href}
                 className="inline-flex items-center rounded-full bg-red px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-graphite"
               >
-                Обрати варіант
+                {isHandmade(product) ? "Обрати розмір" : "Обрати варіант"}
               </Link>
             ) : (
               <AddToCartButton product={product} variant="pill" />

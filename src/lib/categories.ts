@@ -91,9 +91,10 @@ export const categories: Category[] = [
 // «Час»:   Для кого — Чоловікам / Жінкам / Дитячі; Тип — Наручні / Смарт / Аксесуари.
 // «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі;
 //          Аксесуари — Ремені / Гаманці (12.12.2026).
+//          Майстерня — handmade bags made to order (12.12.2026), no kinds; see src/lib/handmade.ts.
 // «Аромат»: Для чоловіків / Для жінок (audience men / women, no «type»).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
-export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "vinyl" | "music";
+export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
@@ -154,6 +155,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "bags", name: "Сумки" },
       { slug: "gloves", name: "Рукавички" },
       { slug: "accessories", name: "Аксесуари" },
+      { slug: "workshop", name: "Майстерня" },
     ],
     types: [
       { slug: "men-bags", name: "Чоловічі сумки", group: "bags" },
