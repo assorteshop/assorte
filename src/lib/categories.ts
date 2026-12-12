@@ -7,6 +7,8 @@ export type Category = {
   caption?: string;
   eyebrow: string;
   description: string;
+  /** Hidden from the site (menus, «Усі товари», section pages, sitemap) but kept with its products; the admin still sees it. */
+  hidden?: boolean;
 };
 
 // The four brand sections come first, in the brand order «Аромат · Час · Звук · Дотик» (9.12.2026);
@@ -42,6 +44,7 @@ export const categories: Category[] = [
   },
   {
     slug: "auto",
+    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
     name: "Швидкість",
     caption: "авто і мото",
     eyebrow: "Auto & Moto",
@@ -49,6 +52,7 @@ export const categories: Category[] = [
   },
   {
     slug: "tech",
+    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
     name: "Гаджет",
     eyebrow: "Tech & Gadgets",
     description:
@@ -63,6 +67,7 @@ export const categories: Category[] = [
   },
   {
     slug: "style",
+    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
     name: "Стиль",
     eyebrow: "Style & Comfort",
     description:
@@ -70,6 +75,7 @@ export const categories: Category[] = [
   },
   {
     slug: "climate",
+    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
     name: "Тепло",
     eyebrow: "Climate",
     description:
@@ -205,3 +211,9 @@ export const getGroup = (category: string | null | undefined, slug: string | nul
 
 export const getCategory = (slug: string) =>
   categories.find((c) => c.slug === slug);
+
+/** The sections visitors see: everything except the hidden ones. Admin forms keep using `categories`. */
+export const shownCategories = categories.filter((c) => !c.hidden);
+
+/** A section page that visitors may open (exists and is not hidden). */
+export const getShownCategory = (slug: string) => shownCategories.find((c) => c.slug === slug);

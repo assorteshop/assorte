@@ -19,7 +19,7 @@ import {
   Truck,
 } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
-import { categories, type CategorySlug } from "@/lib/categories";
+import { shownCategories, type CategorySlug } from "@/lib/categories";
 import { getProducts } from "@/lib/products";
 import { Heart as BrandHeart } from "@/components/brand/Heart";
 
@@ -76,7 +76,7 @@ const categoryTagline: Record<CategorySlug, string> = {
 // Each tile shows a real product photo from that category (no stock pictures).
 async function CategoryTiles() {
   const tiles = await Promise.all(
-    categories.map(async (c) => {
+    shownCategories.map(async (c) => {
       const products = await getProducts(c.slug);
       return { category: c, image: products.find((p) => p.image_url)?.image_url ?? null };
     }),

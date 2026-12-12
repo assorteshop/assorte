@@ -1,4 +1,4 @@
-import { categories, type CategorySlug } from "@/lib/categories";
+import { shownCategories, type CategorySlug } from "@/lib/categories";
 import { SectionPill } from "./SectionPill";
 
 export function CategoryTabs({ active }: { active?: CategorySlug }) {
@@ -10,7 +10,7 @@ export function CategoryTabs({ active }: { active?: CategorySlug }) {
             Усі товари
           </SectionPill>
         </li>
-        {categories.map((c) => (
+        {shownCategories.map((c) => (
           <li key={c.slug}>
             <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} caption={c.caption} className="text-[13px]">
               {c.name}

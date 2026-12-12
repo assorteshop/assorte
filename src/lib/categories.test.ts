@@ -58,3 +58,13 @@ describe("categories", () => {
     expect(groupsOf("tech")).toEqual([]);
   });
 });
+
+describe("hidden sections (12.12.2026)", () => {
+  it("hides Швидкість, Гаджет, Стиль, Тепло from visitors but keeps them for the admin", async () => {
+    const { shownCategories, getShownCategory } = await import("./categories");
+    expect(shownCategories.map((c) => c.name)).toEqual(["Аромат", "Час", "Звук", "Дотик", "Подарунки"]);
+    expect(getShownCategory("tech")).toBeUndefined();
+    expect(getShownCategory("touch")?.name).toBe("Дотик");
+    expect(categories.map((c) => c.slug)).toContain("climate");
+  });
+});

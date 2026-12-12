@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categories } from "./categories";
+import { shownCategories as categories } from "./categories";
 import { groupByCategory } from "./catalog-groups";
 
 const p = (id: string, category: string) => ({ id, category });

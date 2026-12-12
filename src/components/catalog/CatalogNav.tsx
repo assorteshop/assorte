@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
 import { SectionPill } from "./SectionPill";
-import { categories, groupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
+import { shownCategories, groupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
@@ -17,7 +17,7 @@ export function CatalogSideNav({ active, audience }: Props) {
             Усі товари
           </SectionPill>
         </li>
-        {categories.map((c) => {
+        {shownCategories.map((c) => {
           const open = active === c.slug;
           return (
             <li key={c.slug}>
@@ -63,7 +63,7 @@ export function CatalogPills({ active, audience }: Props) {
               Усі товари
             </SectionPill>
           </li>
-          {categories.map((c) => (
+          {shownCategories.map((c) => (
             <li key={c.slug}>
               <SectionPill href={`/catalog/${c.slug}`} active={active === c.slug} caption={c.caption} className="text-[14px]">
                 {c.name}

@@ -12,7 +12,7 @@ import { ReviewsSummaryLink } from "@/components/product/ReviewsSummaryLink";
 import { ExpandableText } from "@/components/product/ExpandableText";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteShell } from "@/components/SiteShell";
-import { getCategory } from "@/lib/categories";
+import { getShownCategory } from "@/lib/categories";
 import { formatUah } from "@/lib/format";
 import { oldPriceOf } from "@/lib/sale-price";
 import { OldPrice } from "@/components/catalog/OldPrice";
@@ -49,7 +49,7 @@ async function Content(props: PageProps<"/products/[slug]">) {
   if (!product) notFound();
   // «Жереб» variants have no page of their own: they are chosen on /zhereb.
   if (isZherebArticle(product.article)) redirect("/zhereb");
-  const category = product.category ? getCategory(product.category) : undefined;
+  const category = product.category ? getShownCategory(product.category) : undefined;
   const descriptionHtml = richTextToHtml(product.description);
   const [variants, guide, reviews, zherebOn] = await Promise.all([
     getVariants(product.article),

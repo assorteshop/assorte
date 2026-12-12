@@ -1,5 +1,5 @@
 import { BannerForm, type BannerRow, type LinkOption } from "@/components/admin/BannerForm";
-import { categories } from "@/lib/categories";
+import { shownCategories } from "@/lib/categories";
 import { defaultBanners } from "@/lib/articles";
 import { requireAdmin } from "@/lib/supabase-server";
 
@@ -22,7 +22,7 @@ export default async function AdminBanners() {
   const options: LinkOption[] = [
     { href: "/catalog", label: "Каталог", group: "Сторінки" },
     { href: "/blog", label: "Блог", group: "Сторінки" },
-    ...categories.map((c) => ({ href: `/catalog/${c.slug}`, label: c.name, group: "Категорії" })),
+    ...shownCategories.map((c) => ({ href: `/catalog/${c.slug}`, label: c.name, group: "Категорії" })),
     ...(articles ?? []).filter((a) => a.is_published).map((a) => ({ href: `/blog/${a.slug}`, label: a.title, group: "Статті" })),
     ...(products ?? []).map((p) => ({
       href: `/products/${p.slug}`,

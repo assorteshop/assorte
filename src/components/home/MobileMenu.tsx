@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Heart } from "@/components/brand/Heart";
-import { categories, groupsOf, hasSubsections } from "@/lib/categories";
+import { shownCategories, groupsOf, hasSubsections } from "@/lib/categories";
 
 type Item = { href: string; label: string };
 
@@ -31,7 +31,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
     setLevel("main");
   };
   const row = "flex w-full items-center justify-between py-4 text-left text-base";
-  const sub = level !== "main" && level !== "catalog" ? categories.find((c) => c.slug === level) : undefined;
+  const sub = level !== "main" && level !== "catalog" ? shownCategories.find((c) => c.slug === level) : undefined;
 
   return (
     <div className="md:hidden">
@@ -91,7 +91,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
                       Усі товари
                     </Link>
                   </li>
-                  {categories.map((c) => (
+                  {shownCategories.map((c) => (
                     <li key={c.slug}>
                       {hasSubsections(c.slug) ? (
                         <button type="button" onClick={() => setLevel(c.slug)} className="section-pill text-base">

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPublishedArticleSlugs } from "@/lib/articles";
-import { categories, groupsOf } from "@/lib/categories";
+import { shownCategories, groupsOf } from "@/lib/categories";
 import { getAllProductSlugs, getZherebVariants } from "@/lib/products";
 import { zhereb } from "@/content/zhereb";
 import { isZherebOn } from "@/lib/zhereb";
@@ -22,8 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${base}/` },
     { url: `${base}/catalog` },
-    ...categories.map((c) => ({ url: `${base}/catalog/${c.slug}` })),
-    ...categories.flatMap((c) => groupsOf(c.slug).map((g) => ({ url: `${base}/catalog/${c.slug}/${g.slug}` }))),
+    ...shownCategories.map((c) => ({ url: `${base}/catalog/${c.slug}` })),
+    ...shownCategories.flatMap((c) => groupsOf(c.slug).map((g) => ({ url: `${base}/catalog/${c.slug}/${g.slug}` }))),
     { url: `${base}/blog` },
     { url: `${base}/about` },
     { url: `${base}/delivery-and-payment` },

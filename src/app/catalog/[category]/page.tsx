@@ -3,21 +3,21 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { SiteShell } from "@/components/SiteShell";
-import { categories, getCategory } from "@/lib/categories";
+import { shownCategories, getShownCategory } from "@/lib/categories";
 
 export function generateStaticParams() {
-  return categories.map((c) => ({ category: c.slug }));
+  return shownCategories.map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata(
   props: PageProps<"/catalog/[category]">,
 ): Promise<Metadata> {
-  const category = getCategory((await props.params).category);
+  const category = getShownCategory((await props.params).category);
   return { title: category ? `${category.name} — ASSORTE` : "Каталог — ASSORTE" };
 }
 
 async function Content(props: PageProps<"/catalog/[category]">) {
-  const category = getCategory((await props.params).category);
+  const category = getShownCategory((await props.params).category);
   if (!category) notFound();
   return <CatalogView category={category.slug} />;
 }
