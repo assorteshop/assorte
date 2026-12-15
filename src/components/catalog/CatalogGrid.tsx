@@ -22,7 +22,9 @@ export function CatalogGrid({
   /** «Жереб →» only while /zhereb is on sale, otherwise it would lead to a 404. */
   zherebOn?: boolean;
 }) {
-  const subtypes = shownTypesOf(category, group);
+  // Only the kinds that have products on this page, so a switch never leads to an empty grid
+  // (e.g. a women's-only brand on «Для чоловіків»).
+  const subtypes = shownTypesOf(category, group).filter((t) => products.some((p) => p.subtype === t.slug));
   const links = linksOf(category, group).filter((l) => zherebOn || l.href !== "/zhereb");
   const [type, setType] = useState<Subtype | null>(null);
   const [picked, setDecade] = useState<Decade | null>(null);

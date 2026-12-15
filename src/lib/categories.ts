@@ -92,7 +92,8 @@ export const categories: Category[] = [
 // «Дотик»: Сумки — Чоловічі / Жіночі / Дорожні сумки / Рюкзаки; Рукавички — Чоловічі / Жіночі;
 //          Аксесуари — Ремені / Гаманці (12.12.2026).
 //          Майстерня — handmade bags made to order (12.12.2026), no kinds; see src/lib/handmade.ts.
-// «Аромат»: Для чоловіків / Для жінок (audience men / women, no «type»).
+// «Аромат»: Для чоловіків / Для жінок (audience men / women); Бренд — Dolce & Gabbana / Giorgio Armani /
+//          Montblanc (15.12.2026, subtype, for both groups; supabase/migration-aroma-brands.sql).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
 export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music" | "zhereb";
 export type Subtype =
@@ -100,7 +101,8 @@ export type Subtype =
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
   | "men-gloves" | "women-gloves"
   | "belts" | "wallets"
-  | "rock" | "jazz-funk-soul" | "classical";
+  | "rock" | "jazz-funk-soul" | "classical"
+  | "dolce-gabbana" | "giorgio-armani" | "montblanc";
 
 export type Group = {
   slug: Audience;
@@ -116,15 +118,21 @@ export type TypeLink = { name: string; href: string; group: Audience };
 type Subsections = { groupLabel: string; typeLabel: string; groups: Group[]; types: TypeItem[]; links?: TypeLink[] };
 
 const subsections: Partial<Record<CategorySlug, Subsections>> = {
-  // 10.12.2026: «Аромат» — Для чоловіків / Для жінок (one level, no «type»).
+  // 10.12.2026: «Аромат» — Для чоловіків / Для жінок.
+  // 15.12.2026: brands as the «type» (no group, so the same row on «Усі», «Для чоловіків» and «Для жінок»).
+  // A new brand = a line here + supabase SQL that rewrites products_subtype_check with the full list.
   aroma: {
     groupLabel: "Для кого",
-    typeLabel: "Тип",
+    typeLabel: "Бренд",
     groups: [
       { slug: "men", name: "Для чоловіків" },
       { slug: "women", name: "Для жінок" },
     ],
-    types: [],
+    types: [
+      { slug: "dolce-gabbana", name: "Dolce & Gabbana" },
+      { slug: "giorgio-armani", name: "Giorgio Armani" },
+      { slug: "montblanc", name: "Montblanc" },
+    ],
   },
   watches: {
     groupLabel: "Для кого",
