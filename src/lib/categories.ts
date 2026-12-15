@@ -40,7 +40,7 @@ export const categories: Category[] = [
     name: "Дотик",
     caption: "шкіра",
     eyebrow: "Дотик",
-    description: "Шкіряні рукавички та сумки ручної роботи.",
+    description: "Шкіряні сумки, рюкзаки та рукавички.",
   },
   {
     slug: "auto",
