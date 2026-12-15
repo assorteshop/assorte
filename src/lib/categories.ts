@@ -94,7 +94,7 @@ export const categories: Category[] = [
 //          Майстерня — handmade bags made to order (12.12.2026), no kinds; see src/lib/handmade.ts.
 // «Аромат»: Для чоловіків / Для жінок (audience men / women, no «type»).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика (+ a «Жереб» link to /zhereb); Музика (no «type»).
-export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music";
+export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music" | "zhereb";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
   | "men-bags" | "women-bags" | "travel-bags" | "backpacks"
@@ -107,6 +107,8 @@ export type Group = {
   name: string;
   /** Hidden from the site (menus, its page, kind switches, sitemap); the admin still lists it. */
   hidden?: boolean;
+  /** A menu item that opens its own page instead of /catalog/<section>/<group> («Жереб» → /zhereb). */
+  href?: string;
 };
 export type TypeItem = { slug: Subtype; name: string; group?: Audience };
 /** A switch in the row that opens another page instead of filtering («Жереб» in «Вініл»). */
@@ -144,6 +146,8 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
     groups: [
       { slug: "vinyl", name: "Вініл" },
       { slug: "music", name: "Музика" },
+      // 15.12.2026: «Жереб» products (article ZHEREB) are kept here in the admin; on the site it is its own page.
+      { slug: "zhereb", name: "Жереб", href: "/zhereb" },
     ],
     // 10.12.2026: genre shelves in «Вініл». «Жереб» has its own page, so it is a link, not a filter.
     types: [
@@ -222,9 +226,15 @@ export const shownTypesOf = (category: string | null | undefined, group?: string
   return typesOf(category, group).filter((t) => !t.group || shown.has(t.group));
 };
 
-/** A sub-section page that visitors may open (exists and is not hidden). */
+/** Sub-sections that have a catalogue page /catalog/<section>/<group> (not hidden, not a link elsewhere). */
+export const pageGroupsOf = (category: string | null | undefined): Group[] => shownGroupsOf(category).filter((g) => !g.href);
+
+/** Where a sub-section's menu item leads. */
+export const groupHref = (category: string, g: Group) => g.href ?? `/catalog/${category}/${g.slug}`;
+
+/** A sub-section page that visitors may open (exists, not hidden, not a link elsewhere). */
 export const getShownGroup = (category: string | null | undefined, slug: string | null | undefined) =>
-  shownGroupsOf(category).find((g) => g.slug === slug);
+  pageGroupsOf(category).find((g) => g.slug === slug);
 
 export const getGroup = (category: string | null | undefined, slug: string | null | undefined) =>
   groupsOf(category).find((g) => g.slug === slug);

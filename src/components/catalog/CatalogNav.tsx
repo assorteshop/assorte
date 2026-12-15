@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
 import { SectionPill } from "./SectionPill";
-import { shownCategories, shownGroupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
+import { shownCategories, shownGroupsOf, groupHref, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
@@ -29,7 +29,7 @@ export function CatalogSideNav({ active, audience }: Props) {
                   {shownGroupsOf(c.slug).map((a) => (
                     <li key={a.slug}>
                       <Link
-                        href={audienceHref(c.slug, a.slug)}
+                        href={groupHref(c.slug, a)}
                         aria-current={audience === a.slug ? "page" : undefined}
                         className={`block py-1.5 text-[15px] transition-colors ${
                           audience === a.slug ? "text-red" : "text-muted hover:text-graphite"
@@ -80,7 +80,7 @@ export function CatalogPills({ active, audience }: Props) {
               return (
                 <li key={a.name}>
                   <Link
-                    href={audienceHref(active, a.slug)}
+                    href={"href" in a && a.href ? a.href : audienceHref(active, a.slug)}
                     aria-current={on ? "page" : undefined}
                     className={`-mb-px block border-b-2 pb-2.5 text-[15px] ${on ? "border-red text-graphite" : "border-transparent text-muted"}`}
                   >

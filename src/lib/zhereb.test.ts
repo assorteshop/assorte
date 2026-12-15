@@ -52,7 +52,7 @@ describe("on / off", () => {
     expect(isZherebOn(tiers, moods, [variant("Нова · Перемотка")])).toBe(true);
   });
   it("knows the lowest price", () => {
-    expect(minPrice(tiers, moods, [variant("Нова · Своє", 1400), variant("Знахідка · Своє", 900)])).toBe(900);
+    expect(minPrice(["Знахідка", "Нова"], moods, [variant("Нова · Своє", 1400), variant("Знахідка · Своє", 900)])).toBe(900);
     expect(minPrice(tiers, moods, [])).toBeNull();
   });
   it("recognises the article in any case", () => {

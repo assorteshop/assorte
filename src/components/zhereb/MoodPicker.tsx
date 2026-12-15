@@ -89,7 +89,8 @@ export function MoodPicker({ variants }: { variants: ZherebVariant[] }) {
 
   const [selected, setSelected] = useState<number | null>(null);
   const [how, setHow] = useState<"draw" | "click">("click");
-  const [tier, setTier] = useState<string | null>(null);
+  // With a single level (15.12.2026: only «Нова») it is chosen from the start.
+  const [tier, setTier] = useState<string | null>(tierIds.length === 1 ? tierIds[0] : null);
   const [hints, setHints] = useState<Hints>(emptyHints);
   const [hintsOpen, setHintsOpen] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
@@ -129,7 +130,7 @@ export function MoodPicker({ variants }: { variants: ZherebVariant[] }) {
     setSelected(i);
     setHow(via);
     // A level that this mood does not have is cleared.
-    if (tier && !findVariant(variants, tier, moodNames[i])) setTier(null);
+    if (tier && tierIds.length > 1 && !findVariant(variants, tier, moodNames[i])) setTier(null);
     const v = tierIds.map((x) => findVariant(variants, x, moodNames[i])).find(Boolean);
     track("select_item", {
       item_list_name: "Жереб",

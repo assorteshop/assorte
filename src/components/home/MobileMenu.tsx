@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Heart } from "@/components/brand/Heart";
-import { shownCategories, shownGroupsOf, hasSubsections } from "@/lib/categories";
+import { shownCategories, shownGroupsOf, groupHref, hasSubsections } from "@/lib/categories";
 
 type Item = { href: string; label: string };
 
@@ -124,7 +124,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
                   </li>
                   {shownGroupsOf(sub.slug).map((a) => (
                     <li key={a.slug} className="border-b border-line">
-                      <Link href={`/catalog/${sub.slug}/${a.slug}`} onClick={close} className="block py-4 text-base">
+                      <Link href={groupHref(sub.slug, a)} onClick={close} className="block py-4 text-base">
                         {a.name}
                       </Link>
                     </li>

@@ -28,7 +28,7 @@ describe("categories", () => {
   it("renames the older sections and gives «Звук» two sub-sections without types", () => {
     expect(categories.slice(4).map((c) => c.name)).toEqual(["Швидкість", "Гаджет", "Подарунки", "Стиль", "Тепло"]);
     expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
-    expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика"]);
+    expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика", "Жереб"]);
     expect(typesOf("sound", "music")).toEqual([]);
   });
 
@@ -78,5 +78,20 @@ describe("hidden sub-sections (15.12.2026)", () => {
     expect(getShownGroup("touch", "gloves")?.name).toBe("Рукавички");
     expect(shownTypesOf("touch").map((t) => t.slug)).toEqual(["men-gloves", "women-gloves"]);
     expect(shownGroupsOf("watches")).toHaveLength(3);
+  });
+});
+
+describe("«Жереб» in «Звук» (15.12.2026)", () => {
+  it("is a menu item that opens /zhereb, not a catalogue page", async () => {
+    const { shownGroupsOf, pageGroupsOf, groupHref, getShownGroup } = await import("./categories");
+    const z = shownGroupsOf("sound").find((g) => g.slug === "zhereb")!;
+    expect(groupHref("sound", z)).toBe("/zhereb");
+    expect(pageGroupsOf("sound").map((g) => g.slug)).toEqual(["vinyl", "music"]);
+    expect(getShownGroup("sound", "zhereb")).toBeUndefined();
+    expect(groupHref("sound", pageGroupsOf("sound")[0])).toBe("/catalog/sound/vinyl");
+  });
+  it("sells only new records, so the page has one level", async () => {
+    const { zhereb } = await import("@/content/zhereb");
+    expect(zhereb.tiers.items.map((t) => t.id)).toEqual(["Нова"]);
   });
 });
