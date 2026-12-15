@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categories, decades, getGroup, groupsOf, hasDecade, hasSubsections, linksOf, typesOf } from "./categories";
+import { categories, decades, getGroup, subsectionLabels, groupsOf, hasDecade, hasSubsections, linksOf, typesOf } from "./categories";
 
 describe("categories", () => {
   it("starts with the brand sections, each with a caption", () => {
@@ -42,10 +42,14 @@ describe("categories", () => {
     expect(hasDecade("sound", "music")).toBe(false);
   });
 
-  it("«Аромат» has Для чоловіків / Для жінок without types", () => {
+  it("«Аромат» has Для чоловіків / Для жінок and brands as the type in both", () => {
     expect(hasSubsections("aroma")).toBe(true);
     expect(groupsOf("aroma").map((g) => [g.slug, g.name])).toEqual([["men", "Для чоловіків"], ["women", "Для жінок"]]);
-    expect(typesOf("aroma", "men")).toEqual([]);
+    const brands = ["Dolce & Gabbana", "Giorgio Armani", "Montblanc"];
+    expect(typesOf("aroma").map((t) => t.name)).toEqual(brands);
+    expect(typesOf("aroma", "men").map((t) => t.name)).toEqual(brands);
+    expect(typesOf("aroma", "women").map((t) => t.name)).toEqual(brands);
+    expect(subsectionLabels("aroma").type).toBe("Бренд");
     expect(getGroup("aroma", "kids")).toBeUndefined();
   });
 
