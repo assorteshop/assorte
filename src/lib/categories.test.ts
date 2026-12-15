@@ -68,3 +68,15 @@ describe("hidden sections (12.12.2026)", () => {
     expect(categories.map((c) => c.slug)).toContain("climate");
   });
 });
+
+describe("hidden sub-sections (15.12.2026)", () => {
+  it("hides «Сумки» and «Аксесуари» of «Дотик» from visitors but keeps them for the admin", async () => {
+    const { groupsOf, shownGroupsOf, getShownGroup, shownTypesOf } = await import("./categories");
+    expect(shownGroupsOf("touch").map((g) => g.slug)).toEqual(["gloves", "workshop"]);
+    expect(groupsOf("touch").map((g) => g.slug)).toEqual(["bags", "gloves", "accessories", "workshop"]);
+    expect(getShownGroup("touch", "bags")).toBeUndefined();
+    expect(getShownGroup("touch", "gloves")?.name).toBe("Рукавички");
+    expect(shownTypesOf("touch").map((t) => t.slug)).toEqual(["men-gloves", "women-gloves"]);
+    expect(shownGroupsOf("watches")).toHaveLength(3);
+  });
+});

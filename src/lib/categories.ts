@@ -102,7 +102,12 @@ export type Subtype =
   | "belts" | "wallets"
   | "rock" | "jazz-funk-soul" | "classical";
 
-export type Group = { slug: Audience; name: string };
+export type Group = {
+  slug: Audience;
+  name: string;
+  /** Hidden from the site (menus, its page, kind switches, sitemap); the admin still lists it. */
+  hidden?: boolean;
+};
 export type TypeItem = { slug: Subtype; name: string; group?: Audience };
 /** A switch in the row that opens another page instead of filtering («Жереб» in «Вініл»). */
 export type TypeLink = { name: string; href: string; group: Audience };
@@ -152,9 +157,9 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
     groupLabel: "Розділ",
     typeLabel: "Вид",
     groups: [
-      { slug: "bags", name: "Сумки" },
+      { slug: "bags", name: "Сумки", hidden: true }, // hidden 15.12.2026 at the founder's request (products deleted)
       { slug: "gloves", name: "Рукавички" },
-      { slug: "accessories", name: "Аксесуари" },
+      { slug: "accessories", name: "Аксесуари", hidden: true }, // hidden 15.12.2026 at the founder's request (products deleted)
       { slug: "workshop", name: "Майстерня" },
     ],
     types: [
@@ -207,6 +212,19 @@ export const subsectionLabels = (category: string | null | undefined) => ({
   group: subsectionsOf(category)?.groupLabel ?? "Підрозділ",
   type: subsectionsOf(category)?.typeLabel ?? "Тип",
 });
+
+/** The sub-sections visitors see: everything except the hidden ones. The admin keeps using `groupsOf`. */
+export const shownGroupsOf = (category: string | null | undefined): Group[] => groupsOf(category).filter((g) => !g.hidden);
+
+/** Kinds visitors see: those of the shown sub-sections only. */
+export const shownTypesOf = (category: string | null | undefined, group?: string | null): TypeItem[] => {
+  const shown = new Set(shownGroupsOf(category).map((g) => g.slug));
+  return typesOf(category, group).filter((t) => !t.group || shown.has(t.group));
+};
+
+/** A sub-section page that visitors may open (exists and is not hidden). */
+export const getShownGroup = (category: string | null | undefined, slug: string | null | undefined) =>
+  shownGroupsOf(category).find((g) => g.slug === slug);
 
 export const getGroup = (category: string | null | undefined, slug: string | null | undefined) =>
   groupsOf(category).find((g) => g.slug === slug);

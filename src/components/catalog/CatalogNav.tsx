@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
 import { SectionPill } from "./SectionPill";
-import { shownCategories, groupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
+import { shownCategories, shownGroupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
@@ -26,7 +26,7 @@ export function CatalogSideNav({ active, audience }: Props) {
               </SectionPill>
               {open && hasSubsections(c.slug) && (
                 <ul className="mb-2 ml-4 mt-2 border-l border-line pl-4">
-                  {groupsOf(c.slug).map((a) => (
+                  {shownGroupsOf(c.slug).map((a) => (
                     <li key={a.slug}>
                       <Link
                         href={audienceHref(c.slug, a.slug)}
@@ -75,7 +75,7 @@ export function CatalogPills({ active, audience }: Props) {
       {active && hasSubsections(active) && (
         <nav aria-label={subsectionLabels(active).group} className={row}>
           <ul className="flex gap-5 border-b border-line">
-            {[{ slug: undefined, name: "Усі" }, ...groupsOf(active)].map((a) => {
+            {[{ slug: undefined, name: "Усі" }, ...shownGroupsOf(active)].map((a) => {
               const on = audience === a.slug;
               return (
                 <li key={a.name}>

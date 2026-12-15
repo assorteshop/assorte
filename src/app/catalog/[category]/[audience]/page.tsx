@@ -3,17 +3,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { SiteShell } from "@/components/SiteShell";
-import { shownCategories, getShownCategory, getGroup, groupsOf } from "@/lib/categories";
+import { shownCategories, getShownCategory, getShownGroup, shownGroupsOf } from "@/lib/categories";
 
 // Level-1 sub-section pages: /catalog/watches/men, /women, /kids; /catalog/touch/bags, /gloves.
 export function generateStaticParams() {
-  return shownCategories.flatMap((c) => groupsOf(c.slug).map((g) => ({ category: c.slug, audience: g.slug })));
+  return shownCategories.flatMap((c) => shownGroupsOf(c.slug).map((g) => ({ category: c.slug, audience: g.slug })));
 }
 
 async function resolve(props: PageProps<"/catalog/[category]/[audience]">) {
   const params = await props.params;
   const category = getShownCategory(params.category);
-  const audience = category ? getGroup(category.slug, params.audience) : undefined;
+  const audience = category ? getShownGroup(category.slug, params.audience) : undefined;
   return category && audience ? { category, audience } : null;
 }
 
