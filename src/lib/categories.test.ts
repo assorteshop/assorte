@@ -45,7 +45,7 @@ describe("categories", () => {
   it("«Аромат» has Для чоловіків / Для жінок and brands as the type in both", () => {
     expect(hasSubsections("aroma")).toBe(true);
     expect(groupsOf("aroma").map((g) => [g.slug, g.name])).toEqual([["men", "Для чоловіків"], ["women", "Для жінок"]]);
-    const brands = ["Dolce & Gabbana", "Giorgio Armani", "Montblanc", "Jean Paul Gaultier"];
+    const brands = ["Dolce & Gabbana", "Giorgio Armani", "Montblanc", "Jean Paul Gaultier", "Yves Saint Laurent"];
     expect(typesOf("aroma").map((t) => t.name)).toEqual(brands);
     expect(typesOf("aroma", "men").map((t) => t.name)).toEqual(brands);
     expect(typesOf("aroma", "women").map((t) => t.name)).toEqual(brands);
