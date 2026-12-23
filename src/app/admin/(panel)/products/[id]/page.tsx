@@ -13,6 +13,8 @@ export default async function EditProduct(props: PageProps<"/admin/products/[id]
   const back = typeof sp.back === "string" && sp.back.startsWith("?") ? sp.back : undefined;
   const { data: product } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
   if (!product) notFound();
+  // Admin-only table; missing before migration-product-supply.sql is run, then the form is just empty.
+  const { data: supply } = await supabase.from("product_supply").select("*").eq("product_id", id).maybeSingle();
 
   return (
     <>
@@ -29,7 +31,7 @@ export default async function EditProduct(props: PageProps<"/admin/products/[id]
           </Link>
         </p>
       )}
-      <ProductForm product={product} back={back} />
+      <ProductForm product={product} back={back} supply={supply} />
       <form action={deleteProduct} className="mt-10 border-t border-line pt-6">
         <input type="hidden" name="id" value={product.id} />
         {back && <input type="hidden" name="back" value={back} />}

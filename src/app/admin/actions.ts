@@ -9,6 +9,7 @@ import { plainTextOf, sanitizeRichText } from "@/lib/rich-text";
 import { ORDER_STATUSES } from "@/lib/order-message";
 import { listPath, newSortOrders, parseQuickPrice } from "@/lib/admin-products";
 import { parseVinylInfo } from "@/lib/vinyl";
+import { parseSupplyForm } from "@/lib/product-supply";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { moveInOrder, moveToPosition, orderValue, type MoveDir } from "@/lib/featured-order";
 import { createSupabaseServer, requireAdmin } from "@/lib/supabase-server";
@@ -84,6 +85,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   if (decade && !decades.some((d) => d.slug === decade)) return { error: "Оберіть «Епоху» зі списку." };
   const vinylParsed = hasDecade(category, audience) ? parseVinylInfo((k) => text(`vinyl_${k}`)) : { value: null };
   if ("error" in vinylParsed) return { error: vinylParsed.error };
+  const supplyParsed = parseSupplyForm(text);
+  if ("error" in supplyParsed) return { error: supplyParsed.error };
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) {
     return { error: "Ціна має бути цілим числом у гривнях." };
   }
@@ -193,9 +196,9 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   }
   const saved = { ...row, ...placed, ...(featuredOrder === undefined ? {} : { featured_order: featuredOrder }) };
 
-  const { error } = id
-    ? await supabase.from("products").update(saved).eq("id", id)
-    : await supabase.from("products").insert(saved);
+  const { data: savedRow, error } = id
+    ? await supabase.from("products").update(saved).eq("id", id).select("id").maybeSingle()
+    : await supabase.from("products").insert(saved).select("id").maybeSingle();
 
   if (error) {
     if (error.code === "23505") {
@@ -207,6 +210,20 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     }
     console.error("[assorte] saveProduct failed:", error.message);
     return { error: "Не вдалося зберегти. Перевірте поля й спробуйте ще раз." };
+  }
+
+  // «Закупівля» lives in its own admin-only table; all fields empty removes the row.
+  const productId = savedRow?.id ?? id;
+  if (productId) {
+    const { error: supplyError } = supplyParsed.value
+      ? await supabase
+          .from("product_supply")
+          .upsert({ product_id: productId, ...supplyParsed.value, updated_at: new Date().toISOString() })
+      : await supabase.from("product_supply").delete().eq("product_id", productId);
+    if (supplyError) {
+      console.error("[assorte] saveProduct supply failed:", supplyError.message);
+      return { error: "Товар збережено, але «Закупівлю» — ні. Перевірте, що виконано SQL migration-product-supply.sql." };
+    }
   }
 
   updateTag("products");
