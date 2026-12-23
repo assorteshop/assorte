@@ -6,6 +6,7 @@ import { ProductGallery } from "@/components/catalog/ProductGallery";
 import { HandmadeNote } from "@/components/catalog/HandmadeNote";
 import { OldPrice } from "@/components/catalog/OldPrice";
 import { ProductModal } from "@/components/product/ProductModal";
+import { PartsChip } from "@/components/product/PartsChip";
 import { QuickDetails } from "@/components/product/QuickDetails";
 import { Stars } from "@/components/product/Stars";
 import { TrackViewItem } from "@/components/product/TrackViewItem";
@@ -13,7 +14,6 @@ import { VinylMood, VinylPassport } from "@/components/product/VinylDetails";
 import { getShownCategory } from "@/lib/categories";
 import { formatUah } from "@/lib/format";
 import { isHandmade } from "@/lib/handmade";
-import { INSTALLMENT_LOGO, INSTALLMENT_NAME, PARTS_NAME } from "@/lib/payments";
 import { currentPaymentOptions } from "@/lib/payments-server";
 import { getProductReviews } from "@/lib/reviews";
 import { formatRating, reviewsWord } from "@/lib/review-schema";
@@ -178,7 +178,7 @@ export async function QuickView({ slug }: { slug: string }) {
             />
           )}
 
-          {/* Delivery and payment, short: four white chips, then the instalment options. */}
+          {/* Delivery and payment, short: white chips; «Частинами» names the banks on hover or tap. */}
           {/* On computers this block sits at the bottom, level with the bottom of the photo. */}
           <div className="mt-6 md:mt-auto md:pt-6">
             <ul
@@ -223,35 +223,7 @@ export async function QuickView({ slug }: { slug: string }) {
                   Оплата карткою
                 </li>
               )}
-            </ul>
-            <ul className="mt-4 space-y-2.5 text-[14px]">
-              {pay.installment && (
-                <li className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny SVG, nothing to optimise */}
-                  <img
-                    src={INSTALLMENT_LOGO}
-                    alt=""
-                    width={28}
-                    height={28}
-                    className="size-7 shrink-0"
-                  />
-                  {INSTALLMENT_NAME}
-                </li>
-              )}
-              <li className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a tiny image, nothing to optimise */}
-                <img
-                  src="/payments/pokupka-chastynamy.png"
-                  alt=""
-                  width={28}
-                  height={28}
-                  className="size-7 shrink-0"
-                />
-                <span>
-                  {PARTS_NAME}{" "}
-                  <span className="text-muted">(без переплат і комісій)</span>
-                </span>
-              </li>
+              <PartsChip className={chip} installment={pay.installment} />
             </ul>
           </div>
         </div>
