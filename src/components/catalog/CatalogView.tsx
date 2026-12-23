@@ -19,7 +19,7 @@ function Grouped({ products }: { products: ProductCardData[] }) {
     <div className="space-y-16 md:space-y-20">
       {groups.map(({ category, products: some }, gi) => (
         <section key={category.slug} aria-labelledby={`sec-${category.slug}`}>
-          <div className="mb-6 flex items-end justify-between gap-4 border-b border-line pb-3">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line pb-3">
             <h2 id={`sec-${category.slug}`} className="font-heading text-[26px] font-bold leading-tight tracking-[-0.01em] md:text-[32px]">
               <Link href={`/catalog/${category.slug}`} className="hover:text-red">
                 {category.name}
