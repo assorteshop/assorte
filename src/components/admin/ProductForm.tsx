@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { saveProduct, type FormState } from "@/app/admin/actions";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { vinylMoods, type VinylInfo } from "@/lib/vinyl";
+import type { ProductSupply } from "@/lib/product-supply";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { fromPriceRow } from "@/lib/sale-price";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
@@ -71,7 +72,17 @@ const normalizeSlug = (v: string) =>
 
 const trimSlug = (v: string) => v.replace(/^-+|-+$/g, "");
 
-export function ProductForm({ product, prefill, back }: { product?: Product; prefill?: Prefill; back?: string }) {
+export function ProductForm({
+  product,
+  prefill,
+  back,
+  supply,
+}: {
+  product?: Product;
+  prefill?: Prefill;
+  back?: string;
+  supply?: ProductSupply | null;
+}) {
   const base = product ?? prefill;
   const prices = product ? fromPriceRow(product) : null;
   const [state, action, pending] = useActionState(saveProduct, initial);
@@ -351,6 +362,8 @@ export function ProductForm({ product, prefill, back }: { product?: Product; pre
         <p role="alert" className="mt-2 min-h-5 text-[13px] text-red">{uploadError}</p>
       </fieldset>
 
+      <SupplyFields supply={supply} />
+
       <fieldset className="space-y-3">
         <label className="flex items-center gap-3 text-[14px]">
           <input type="checkbox" name="is_published" defaultChecked={product?.is_published ?? true} className="size-4 accent-[#b60016]" />
@@ -426,6 +439,41 @@ function VinylFields({ vinyl }: { vinyl?: VinylInfo | null }) {
             <option key={m} value={m}>{m}</option>
           ))}
         </select>
+      </label>
+    </fieldset>
+  );
+}
+
+// «Закупівля»: only admins see it (separate table, src/lib/product-supply.ts). Never shown on the site.
+function SupplyFields({ supply }: { supply?: ProductSupply | null }) {
+  const s = supply ?? {};
+  return (
+    <fieldset className="grid gap-4 rounded-[6px] border border-dashed border-line p-4 md:grid-cols-2">
+      <legend className="px-1 text-[15px]">Закупівля (бачите лише ви, на сайті не показується)</legend>
+      <label className={label}>
+        Постачальник
+        <input name="supply_supplier" defaultValue={s.supplier ?? ""} maxLength={80} placeholder="Muziker" className={field} />
+      </label>
+      <label className={label}>
+        Артикул постачальника
+        <input name="supply_supplier_sku" defaultValue={s.supplier_sku ?? ""} maxLength={80} placeholder="1318205" className={field} />
+      </label>
+      <label className={label}>
+        Штрихкод
+        <input name="supply_barcode" inputMode="numeric" defaultValue={s.barcode ?? ""} maxLength={20} placeholder="0199584721910" className={field} />
+      </label>
+      <label className={label}>
+        Ціна закупівлі, грн
+        <input name="supply_buy_price_uah" type="number" min={0} step={1} defaultValue={s.buy_price_uah ?? ""} className={field} />
+      </label>
+      <label className={`${label} md:col-span-2`}>
+        Посилання на товар у постачальника
+        <input name="supply_supplier_url" type="url" defaultValue={s.supplier_url ?? ""} placeholder="https://www.muziker.ua/…" className={field} />
+        {s.supplier_url && (
+          <a href={s.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] text-red underline underline-offset-4">
+            Відкрити у постачальника ↗
+          </a>
+        )}
       </label>
     </fieldset>
   );
