@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "Аксесуари, гаджети та стильні знахідки, які поєднують користь, естетику і турботу про щоденний комфорт.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="uk"
@@ -39,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         {children}
+        {modal}
         <Analytics gaId={activeGaId()} />
       </body>
     </html>

@@ -11,13 +11,13 @@ import { CatalogGrid } from "./CatalogGrid";
 import { CatalogPills, CatalogSideNav } from "./CatalogNav";
 import { SearchBox } from "./SearchBox";
 
-// «Усі товари»: section by section (a few from each, «Усі N →» leads into the section).
+// «Усі товари»: section by section (a few from each, «Продовжити в «…» →» leads into the section).
 function Grouped({ products }: { products: ProductCardData[] }) {
   const groups = groupByCategory(products);
   if (groups.length === 0) return <p className="py-16 text-muted">Тут скоро з’являться товари.</p>;
   return (
     <div className="space-y-16 md:space-y-20">
-      {groups.map(({ category, products: some, total }, gi) => (
+      {groups.map(({ category, products: some }, gi) => (
         <section key={category.slug} aria-labelledby={`sec-${category.slug}`}>
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-line pb-3">
             <h2 id={`sec-${category.slug}`} className="font-heading text-[26px] font-bold leading-tight tracking-[-0.01em] md:text-[32px]">
@@ -27,7 +27,7 @@ function Grouped({ products }: { products: ProductCardData[] }) {
               {category.caption && <span className="ml-3 text-[15px] font-normal text-muted md:text-[17px]">{category.caption}</span>}
             </h2>
             <Link href={`/catalog/${category.slug}`} className="shrink-0 whitespace-nowrap text-[15px] font-medium text-red hover:underline">
-              Усі {total} →
+              Продовжити в «{category.name}» →
             </Link>
           </div>
           <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
