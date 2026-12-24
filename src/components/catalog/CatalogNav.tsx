@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ActivePillIntoView } from "./ActivePillIntoView";
 import { SectionPill } from "./SectionPill";
-import { shownCategories, shownGroupsOf, groupHref, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
+import { shownCategories, shownGroupsOf, hasSubsections, subsectionLabels, type Audience, type CategorySlug } from "@/lib/categories";
 
 type Props = { active?: CategorySlug; audience?: Audience };
 
 const audienceHref = (category: CategorySlug, a?: Audience) => `/catalog/${category}${a ? `/${a}` : ""}`;
 
-/** Computer: a vertical column of section pills on the left; the open category shows its «Для кого» under it. */
+/** Computer: a vertical column of section pills on the left. Sub-sections are tabs above the products (CatalogPills). */
 export function CatalogSideNav({ active, audience }: Props) {
   return (
     <nav aria-label="Категорії" className="sticky top-24">
@@ -24,23 +24,6 @@ export function CatalogSideNav({ active, audience }: Props) {
               <SectionPill href={`/catalog/${c.slug}`} active={open && !audience} caption={c.caption} className="text-[15px]">
                 {c.name}
               </SectionPill>
-              {open && hasSubsections(c.slug) && (
-                <ul className="mb-2 ml-4 mt-2 border-l border-line pl-4">
-                  {shownGroupsOf(c.slug).map((a) => (
-                    <li key={a.slug}>
-                      <Link
-                        href={groupHref(c.slug, a)}
-                        aria-current={audience === a.slug ? "page" : undefined}
-                        className={`block py-1.5 text-[15px] transition-colors ${
-                          audience === a.slug ? "text-red" : "text-muted hover:text-graphite"
-                        }`}
-                      >
-                        {a.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </li>
           );
         })}
@@ -49,13 +32,14 @@ export function CatalogSideNav({ active, audience }: Props) {
   );
 }
 
-/** Phone: the categories as a row of pills you swipe; for «Час» / «Дотик» a second row with their sub-sections. */
+/** Phone: the categories as a row of pills you swipe. Phone and computer: the open category's sub-sections as tabs
+ *  right above the products (24.12.2026: on computers they used to sit in the left column, far from the shelves). */
 export function CatalogPills({ active, audience }: Props) {
   const row = "-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
   return (
-    <div className="space-y-3 md:hidden">
-      <ActivePillIntoView label="Категорії" className={`${row} relative`}>
+    <div className="space-y-3">
+      <ActivePillIntoView label="Категорії" className={`${row} relative md:hidden`}>
         {/* py/pb: room for the pills' 3D shadow inside the scrolling row */}
         <ul className="flex gap-2 pb-2 pt-0.5">
           <li>
@@ -73,8 +57,8 @@ export function CatalogPills({ active, audience }: Props) {
         </ul>
       </ActivePillIntoView>
       {active && hasSubsections(active) && (
-        <nav aria-label={subsectionLabels(active).group} className={row}>
-          <ul className="flex gap-5 border-b border-line">
+        <nav aria-label={subsectionLabels(active).group} className={`${row} md:mx-0 md:px-0`}>
+          <ul className="flex gap-5 border-b border-line md:gap-8">
             {[{ slug: undefined, name: "Усі" }, ...shownGroupsOf(active)].map((a) => {
               const on = audience === a.slug;
               return (
@@ -82,7 +66,7 @@ export function CatalogPills({ active, audience }: Props) {
                   <Link
                     href={"href" in a && a.href ? a.href : audienceHref(active, a.slug)}
                     aria-current={on ? "page" : undefined}
-                    className={`-mb-px block border-b-2 pb-2.5 text-[15px] ${on ? "border-red text-graphite" : "border-transparent text-muted"}`}
+                    className={`-mb-px block whitespace-nowrap border-b-2 pb-2.5 text-[15px] transition-colors md:text-[17px] ${on ? "border-red text-graphite" : "border-transparent text-muted hover:text-graphite"}`}
                   >
                     {a.name}
                   </Link>
