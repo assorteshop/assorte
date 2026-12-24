@@ -28,7 +28,7 @@ describe("categories", () => {
   it("renames the older sections and gives «Звук» two sub-sections without types", () => {
     expect(categories.slice(4).map((c) => c.name)).toEqual(["Швидкість", "Гаджет", "Подарунки", "Стиль", "Тепло"]);
     expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
-    expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика", "Жереб"]);
+    expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Перший прес", "Музика", "Жереб"]);
     expect(typesOf("sound", "music")).toEqual([]);
   });
 
@@ -40,6 +40,7 @@ describe("categories", () => {
     expect(decades.map((d) => d.name)).toEqual(["50–60-ті", "70-ті", "80-ті", "90-ті", "2000-ні+"]);
     expect(hasDecade("sound", "vinyl")).toBe(true);
     expect(hasDecade("sound", "music")).toBe(false);
+    expect(hasDecade("sound", "first-press")).toBe(true);
   });
 
   it("«Аромат» has Для чоловіків / Для жінок and brands as the type in both", () => {
@@ -90,7 +91,7 @@ describe("«Жереб» in «Звук» (15.12.2026)", () => {
     const { shownGroupsOf, pageGroupsOf, groupHref, getShownGroup } = await import("./categories");
     const z = shownGroupsOf("sound").find((g) => g.slug === "zhereb")!;
     expect(groupHref("sound", z)).toBe("/zhereb");
-    expect(pageGroupsOf("sound").map((g) => g.slug)).toEqual(["vinyl", "music"]);
+    expect(pageGroupsOf("sound").map((g) => g.slug)).toEqual(["vinyl", "first-press", "music"]);
     expect(getShownGroup("sound", "zhereb")).toBeUndefined();
     expect(groupHref("sound", pageGroupsOf("sound")[0])).toBe("/catalog/sound/vinyl");
   });
