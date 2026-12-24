@@ -69,7 +69,10 @@ async function CategoryArticles({ category }: { category: CategorySlug }) {
 export function CatalogView({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const current = category ? getCategory(category) : undefined;
   const who = audience ? getGroup(category, audience) : undefined;
-  const title = current ? (who ? `${current.name} · ${who.name}` : current.name) : "Усі товари";
+  // 24.12.2026: a quiet title like the product window: a small red line (section · caption) and the
+  // page name in medium weight, instead of one heavy bold «Звук · Вініл».
+  const eyebrow = current ? [current.name, current.caption].filter(Boolean).join(" · ") : "Каталог";
+  const title = who ? who.name : current ? current.name : "Усі товари";
 
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-8 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12 md:px-8 md:py-14 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-16">
@@ -79,8 +82,8 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
       <div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="font-heading text-[34px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[52px]">{title}</h1>
-            {current?.caption && <p className="mt-2 text-[16px] text-muted md:text-[18px]">{current.caption}</p>}
+            <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-red md:text-[12px]">{eyebrow}</p>
+            <h1 className="mt-2 font-heading text-[32px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[42px]">{title}</h1>
           </div>
           <div className="lg:w-[340px]">
             <SearchBox id="catalog-q" />
