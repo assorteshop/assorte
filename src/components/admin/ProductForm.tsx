@@ -90,7 +90,10 @@ export function ProductForm({
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [category, setCategory] = useState(base?.category ?? "");
   // Level-1 sub-section («Для кого» / «Розділ»); the level-2 list depends on it (e.g. bags or gloves).
-  const [group, setGroup] = useState(product?.audience ?? "");
+  // A value no longer in the list (e.g. a removed sub-section) shows «Оберіть…», not the first item by mistake.
+  const [group, setGroup] = useState(
+    product?.audience && groupsOf(base?.category).some((g) => g.slug === product.audience) ? product.audience : "",
+  );
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [images, setImages] = useState<string[]>(
     product?.images?.length ? product.images : product?.image_url ? [product.image_url] : [],
