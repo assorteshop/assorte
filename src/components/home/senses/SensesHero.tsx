@@ -29,12 +29,13 @@ export function SensesHero() {
   const shown = useRef(false);
   const stroke = useRef<{ t: number; x: number; y: number } | null>(null);
 
-  // Leaving the page or hiding the tab always ends the music.
+  // Leaving the page or hiding the tab always ends the sound.
   useEffect(() => {
     const quiet = () => {
       if (!document.hidden) return;
       jazz.current?.stop();
-      setActive((a) => (a === "sound" ? null : a));
+      mist.current?.stop();
+      setActive(null);
     };
     document.addEventListener("visibilitychange", quiet);
     return () => {
@@ -71,8 +72,7 @@ export function SensesHero() {
     jazz.current?.stop();
     mist.current?.stop();
     setActive(next);
-    if (next === "sound") sound().play();
-    if (next === "touch") sound().quiet();
+    if (next) sound().play(next);
     if (next === "time") showDay();
     if (next === "aroma" && canvas.current && !prefersStill()) {
       mist.current ??= createMist(canvas.current);

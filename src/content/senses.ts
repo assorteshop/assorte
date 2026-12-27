@@ -23,7 +23,7 @@ export const sensesHero = {
 
 export const senses: Sense[] = [
   { id: "sound", category: "sound", word: "Звук", go: "До вінілу та музики", close: "тиша" },
-  { id: "aroma", category: "aroma", word: "Аромат", go: "До парфумів", close: "закрити" },
-  { id: "time", category: "watches", word: "Час", go: "До годинників", close: "закрити" },
-  { id: "touch", category: "touch", word: "Дотик", go: "До речей зі шкіри", close: "закрити" },
+  { id: "aroma", category: "aroma", word: "Аромат", go: "До парфумів", close: "тиша" },
+  { id: "time", category: "watches", word: "Час", go: "До годинників", close: "тиша" },
+  { id: "touch", category: "touch", word: "Дотик", go: "До речей зі шкіри", close: "тиша" },
 ];
