@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, Search, X } from "lucide-react";
 import { categories, getCategory, getGroup, groupsOf, hasSubsections, subsectionLabels } from "@/lib/categories";
+import { watchShelves } from "@/lib/watch-brands";
 import { QuickPrice, QuickPublish } from "./QuickEdit";
 import { ReorderList } from "./ReorderList";
 import {
   type AdminProduct,
   canReorder,
+  countByBrand,
   countByCategory,
   filterProducts,
   filterToQuery,
@@ -47,6 +49,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
 
   const shown = useMemo(() => filterProducts(products, f), [products, f]);
   const counts = useMemo(() => countByCategory(products, f), [products, f]);
+  const brandCounts = useMemo(() => countByBrand(products, f), [products, f]);
   const hasNoCategory = products.some((p) => !p.category);
   const back = filterToQuery(f);
   const filtered = f.q.trim() !== "" || f.cat !== "" || f.show !== "all";
@@ -68,6 +71,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
   const sectionTitle = [
     getCategory(f.cat)?.name,
     f.aud && getGroup(f.cat, f.aud)?.name,
+    f.cat === "watches" && watchShelves.find((b) => b.slug === f.brand)?.name,
   ].filter(Boolean).join(" · ");
 
   if (ordering) {
@@ -121,7 +125,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
         {catTabs.map((c) => {
           const on = f.cat === c.slug;
           return (
-            <button key={c.slug || "all"} type="button" aria-pressed={on} onClick={() => set({ cat: c.slug, aud: "" })} className={tab(on)}>
+            <button key={c.slug || "all"} type="button" aria-pressed={on} onClick={() => set({ cat: c.slug, aud: "", brand: "" })} className={tab(on)}>
               {c.name} {count(counts[c.slug], on)}
             </button>
           );
@@ -148,6 +152,21 @@ export function ProductList({ products: initialProducts, initial }: { products: 
         </div>
       )}
 
+      {f.cat === "watches" && (
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Бренд">
+          {[{ slug: "", name: "Усі бренди" }, ...watchShelves]
+            .filter((b) => !b.slug || brandCounts[b.slug] || f.brand === b.slug)
+            .map((b) => {
+              const on = f.brand === b.slug;
+              return (
+                <button key={b.slug || "all"} type="button" aria-pressed={on} onClick={() => set({ brand: b.slug })} className={tab(on)}>
+                  {b.name} {count(brandCounts[b.slug], on)}
+                </button>
+              );
+            })}
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" role="group" aria-label="Показати">
         <span className="text-muted">Показати:</span>
         {SHOWS.map((s) => (
@@ -166,7 +185,7 @@ export function ProductList({ products: initialProducts, initial }: { products: 
       <p className="mt-5 flex items-center gap-3 text-[13px] text-muted">
         Знайдено: {shown.length} з {products.length}
         {filtered && (
-          <button type="button" onClick={() => setF({ q: "", cat: "", aud: "", show: "all" })} className="underline underline-offset-4 hover:text-graphite">
+          <button type="button" onClick={() => setF({ q: "", cat: "", aud: "", brand: "", show: "all" })} className="underline underline-offset-4 hover:text-graphite">
             Скинути все
           </button>
         )}

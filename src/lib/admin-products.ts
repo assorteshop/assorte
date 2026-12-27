@@ -1,6 +1,7 @@
 // Search and filters for the admin «Товари» list. Pure functions, so they are easy to test;
 
 import { type PriceRow, toPriceRow } from "./sale-price";
+import { watchShelf } from "./watch-brands";
 // the list itself is in src/components/admin/ProductList.tsx.
 
 export type AdminProduct = {
@@ -11,6 +12,7 @@ export type AdminProduct = {
   old_price_uah: number | null;
   category: string | null;
   audience: string | null;
+  subtype: string | null;
   is_published: boolean;
   is_featured: boolean;
   image_url: string | null;
@@ -30,7 +32,7 @@ export const SHOWS: { id: Show; label: string }[] = [
   { id: "nophoto", label: "Без фото" },
 ];
 
-export type ListFilter = { q: string; cat: string; aud: string; show: Show };
+export type ListFilter = { q: string; cat: string; aud: string; brand: string; show: Show };
 
 /** Lower case, no apostrophes of any kind, single spaces: «П’ятниця» finds «пятниця». */
 export const normalize = (s: string) =>
@@ -72,8 +74,23 @@ export function matchesCategory(p: AdminProduct, cat: string, aud: string) {
   return !aud || p.audience === aud;
 }
 
+/** Brand chip of «Час» (src/lib/watch-brands.ts); ignored in the other sections. */
+const matchesBrand = (p: AdminProduct, f: Pick<ListFilter, "cat" | "brand">) =>
+  f.cat !== "watches" || !f.brand || watchShelf(p) === f.brand;
+
+/** How many products each brand chip would show with the rest of the filter; "" = all of them. */
+export function countByBrand(products: AdminProduct[], f: ListFilter) {
+  const counts: Record<string, number> = { "": 0 };
+  for (const p of filterProducts(products, { ...f, brand: "" })) {
+    counts[""]++;
+    const key = watchShelf(p);
+    if (key) counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}
+
 export function filterProducts(products: AdminProduct[], f: ListFilter) {
-  return products.filter((p) => matchesQuery(p, f.q) && matchesShow(p, f.show) && matchesCategory(p, f.cat, f.aud));
+  return products.filter((p) => matchesQuery(p, f.q) && matchesShow(p, f.show) && matchesCategory(p, f.cat, f.aud) && matchesBrand(p, f));
 }
 
 /** How many products each category tab would show with the current search and «Показати». */
@@ -91,11 +108,11 @@ export function countByCategory(products: AdminProduct[], f: Pick<ListFilter, "q
 
 const SHOW_IDS = new Set(SHOWS.map((s) => s.id));
 
-/** Read the filter from the address (?q=&cat=&for=&show=), so «Назад» from a product keeps it. */
+/** Read the filter from the address (?q=&cat=&for=&brand=&show=), so «Назад» from a product keeps it. */
 export function filterFromParams(p: Record<string, string | string[] | undefined>): ListFilter {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const show = one(p.show) as Show;
-  return { q: one(p.q), cat: one(p.cat), aud: one(p.for), show: SHOW_IDS.has(show) ? show : "all" };
+  return { q: one(p.q), cat: one(p.cat), aud: one(p.for), brand: one(p.brand), show: SHOW_IDS.has(show) ? show : "all" };
 }
 
 export function filterToQuery(f: ListFilter) {
@@ -103,6 +120,7 @@ export function filterToQuery(f: ListFilter) {
   if (f.q.trim()) sp.set("q", f.q.trim());
   if (f.cat) sp.set("cat", f.cat);
   if (f.cat && f.aud) sp.set("for", f.aud);
+  if (f.cat === "watches" && f.brand) sp.set("brand", f.brand);
   if (f.show !== "all") sp.set("show", f.show);
   const s = sp.toString();
   return s ? `?${s}` : "";

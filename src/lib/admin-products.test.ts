@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type AdminProduct,
+  countByBrand,
   countByCategory,
   filterFromParams,
   filterProducts,
@@ -20,6 +21,7 @@ const base: AdminProduct = {
   old_price_uah: null,
   category: "watches",
   audience: "men",
+  subtype: "wrist",
   is_published: true,
   is_featured: false,
   image_url: "/a.jpg",
@@ -37,7 +39,7 @@ const list = [
   p({ id: "4", name: "Без категорії", slug: "x", category: null, audience: null }),
   p({ id: "5", name: "Смарт годинник", slug: "smart", audience: "women" }),
 ];
-const all = { q: "", cat: "", aud: "", show: "all" as const };
+const all = { q: "", cat: "", aud: "", brand: "", show: "all" as const };
 const ids = (f: Parameters<typeof filterProducts>[1]) => filterProducts(list, f).map((x) => x.id);
 
 describe("admin product list", () => {
@@ -62,7 +64,7 @@ describe("admin product list", () => {
 
   it("filters by category, audience and no category", () => {
     expect(ids({ ...all, cat: "watches" })).toEqual(["1", "5"]);
-    expect(ids({ ...all, cat: "watches", aud: "women" })).toEqual(["5"]);
+    expect(ids({ ...all, cat: "watches", aud: "women", brand: "" })).toEqual(["5"]);
     expect(ids({ ...all, cat: "none" })).toEqual(["4"]);
   });
 
@@ -75,7 +77,7 @@ describe("admin product list", () => {
   });
 
   it("keeps the filter in the address and reads it back", () => {
-    const f = { q: " casio ", cat: "watches", aud: "men", show: "sale" as const };
+    const f = { q: " casio ", cat: "watches", aud: "men", brand: "", show: "sale" as const };
     expect(filterToQuery(f)).toBe("?q=casio&cat=watches&for=men&show=sale");
     expect(filterToQuery(all)).toBe("");
     expect(filterFromParams({ q: "casio", cat: "watches", for: "men", show: "sale" })).toEqual({ ...f, q: "casio" });
@@ -139,9 +141,20 @@ describe("newSortOrders", () => {
     expect(() => newSortOrders(cur, ["a", "a", "b"])).toThrow();
   });
   it("allows reordering only inside one category without search", () => {
-    expect(canReorder({ q: "", cat: "gifts", aud: "", show: "all" })).toBe(true);
-    expect(canReorder({ q: "", cat: "", aud: "", show: "all" })).toBe(false);
-    expect(canReorder({ q: "x", cat: "gifts", aud: "", show: "all" })).toBe(false);
-    expect(canReorder({ q: "", cat: "gifts", aud: "", show: "draft" })).toBe(false);
+    expect(canReorder({ q: "", cat: "gifts", aud: "", brand: "", show: "all" })).toBe(true);
+    expect(canReorder({ q: "", cat: "", aud: "", brand: "", show: "all" })).toBe(false);
+    expect(canReorder({ q: "x", cat: "gifts", aud: "", brand: "", show: "all" })).toBe(false);
+    expect(canReorder({ q: "", cat: "gifts", aud: "", brand: "", show: "draft" })).toBe(false);
+  });
+});
+
+describe("brand chips of «Час»", () => {
+  const w = [base, p({ id: "a", name: "Awarder 022" }), p({ id: "b", name: "Ремінець Casio", subtype: "accessories" })];
+  const f = { ...all, cat: "watches", brand: "casio" };
+  it("filters, counts and stays in the address", () => {
+    expect(filterProducts(w, f).map((x) => x.id)).toEqual(["1"]);
+    expect(countByBrand(w, f)).toEqual({ "": 3, casio: 1, awarder: 1, accessories: 1 });
+    expect(filterFromParams(Object.fromEntries(new URLSearchParams(filterToQuery(f))))).toEqual(f);
+    expect(filterToQuery({ ...f, cat: "sound" })).toBe("?cat=sound");
   });
 });
