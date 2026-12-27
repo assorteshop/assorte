@@ -7,7 +7,6 @@ export type Sense = {
   /** Section of the catalogue the button leads to. */
   category: CategorySlug;
   word: string;
-  line: string;
   go: string;
   close: string;
 };
@@ -23,8 +22,8 @@ export const sensesHero = {
 };
 
 export const senses: Sense[] = [
-  { id: "sound", category: "sound", word: "Звук", line: "Опустіть голку. Кімната зміниться.", go: "До вінілу та музики", close: "тиша" },
-  { id: "aroma", category: "aroma", word: "Аромат", line: "Заплющте очі та вдихніть.", go: "До парфумів", close: "закрити" },
-  { id: "time", category: "watches", word: "Час", line: "Тепер він слухається вас.", go: "До годинників", close: "закрити" },
-  { id: "touch", category: "touch", word: "Дотик", line: "Проведіть по шкірі.", go: "До речей зі шкіри", close: "закрити" },
+  { id: "sound", category: "sound", word: "Звук", go: "До вінілу та музики", close: "тиша" },
+  { id: "aroma", category: "aroma", word: "Аромат", go: "До парфумів", close: "закрити" },
+  { id: "time", category: "watches", word: "Час", go: "До годинників", close: "закрити" },
+  { id: "touch", category: "touch", word: "Дотик", go: "До речей зі шкіри", close: "закрити" },
 ];

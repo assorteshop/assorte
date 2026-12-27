@@ -164,15 +164,11 @@ export function SensesHero() {
             {t.title[1]} <Heart className="inline-block h-[0.72em] w-auto align-[-0.04em]" />
           </span>
         </h1>
-        <p>
-          <span className={sense ? css.wideOnly : undefined}>{t.hint}</span>
-          {sense && <span className={css.phoneOnly}>{sense.line}</span>}
-        </p>
+        <p>{t.hint}</p>
       </div>
 
       {sense && (
         <div key={sense.id} className={`${css.say} ${css.panel}`}>
-          <p aria-live="polite">{sense.line}</p>
           <div className={css.row}>
             {sense.id === "time" && (
               <label className={css.time}>
