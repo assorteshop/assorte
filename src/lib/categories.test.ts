@@ -25,11 +25,11 @@ describe("categories", () => {
     expect(typesOf("touch", "accessories").map((t) => t.name)).toEqual(["Ремені", "Гаманці"]);
   });
 
-  it("renames the older sections and gives «Звук» two sub-sections without types", () => {
+  it("renames the older sections and gives «Звук» sub-sections with their own types", () => {
     expect(categories.slice(4).map((c) => c.name)).toEqual(["Швидкість", "Гаджет", "Подарунки", "Стиль", "Тепло"]);
     expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
     expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика", "Жереб"]);
-    expect(typesOf("sound", "music")).toEqual([]);
+    expect(typesOf("sound", "music").map((t) => t.name)).toEqual(["Програвачі вінілових платівок", "Головки звукознімача", "Голки звукознімача"]);
   });
 
   it("«Вініл» has genre shelves, a «Жереб» link and decades; «Музика» has none", () => {

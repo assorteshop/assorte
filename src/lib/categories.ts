@@ -94,7 +94,7 @@ export const categories: Category[] = [
 //          Майстерня — handmade bags made to order (12.12.2026), no kinds; see src/lib/handmade.ts.
 // «Аромат»: Для чоловіків / Для жінок (audience men / women); Бренд — Dolce & Gabbana / Giorgio Armani /
 //          Montblanc / Jean Paul Gaultier / Yves Saint Laurent (15–16.12.2026, subtype, for both groups; supabase/migration-aroma-brands.sql).
-// «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика / Перший прес (+ a «Жереб» link to /zhereb); Музика (no «type»).
+// «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика / Перший прес (+ a «Жереб» link to /zhereb); Музика — Програвачі вінілових платівок / Головки звукознімача / Голки звукознімача.
 export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music" | "zhereb";
 export type Subtype =
   | "wrist" | "smart" | "accessories"
@@ -102,6 +102,7 @@ export type Subtype =
   | "men-gloves" | "women-gloves"
   | "belts" | "wallets"
   | "rock" | "jazz-funk-soul" | "classical" | "first-press"
+  | "turntables" | "cartridges" | "styli"
   | "dolce-gabbana" | "giorgio-armani" | "montblanc" | "jean-paul-gaultier" | "yves-saint-laurent";
 
 export type Group = {
@@ -166,6 +167,10 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "classical", name: "Класика", group: "vinyl" },
       // 24.12.2026: collectible records (first pressings), a shelf of «Вініл».
       { slug: "first-press", name: "Перший прес", group: "vinyl" },
+      // 27.12.2026: «Музика» (supabase/migration-music-shelves.sql).
+      { slug: "turntables", name: "Програвачі вінілових платівок", group: "music" },
+      { slug: "cartridges", name: "Головки звукознімача", group: "music" },
+      { slug: "styli", name: "Голки звукознімача", group: "music" },
     ],
     links: [{ name: "Жереб", href: "/zhereb", group: "vinyl" }],
   },
