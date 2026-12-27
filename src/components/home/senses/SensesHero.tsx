@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type CSSProperties, type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { Heart } from "@/components/brand/Heart";
 import { senses, sensesHero as t, type SenseId } from "@/content/senses";
@@ -17,7 +18,8 @@ const OVAL = "M12 30C10 8 60 2 104 3c52 1 88 10 85 29-3 20-52 27-98 25C44 55 6 4
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // First screen «Чотири відчуття»: one photo of a jazz coffee bar, where each object is a button.
-// A tap lets the visitor feel the section first (music, mist, light, leather), then offers the way in.
+// A tap lets the visitor feel the section first (music, mist, light, leather), then offers the way in:
+// the link, or a second tap on the same object.
 // It is a slide of Hero, which keeps the chosen sense: it waits while one is on and ends it on leaving.
 export function SensesHero({
   active,
@@ -27,12 +29,15 @@ export function SensesHero({
   setActive: (id: SenseId | null) => void;
 }) {
   const [hour, setHour] = useState(EVENING);
+  const router = useRouter();
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const jazz = useRef<Jazz | null>(null);
   const mist = useRef<Mist | null>(null);
   const sweep = useRef(0);
   const shown = useRef(false);
+  const chosenAt = useRef(0);
+  const press = useRef({ x: 0, y: 0 });
   const stroke = useRef<{ t: number; x: number; y: number } | null>(null);
 
   // No sense chosen (closed here or by the slider): silence.
@@ -77,8 +82,7 @@ export function SensesHero({
     sweep.current = requestAnimationFrame(tick);
   };
 
-  const choose = (id: SenseId | null) => {
-    const next = id === active ? null : id;
+  const choose = (next: SenseId | null) => {
     cancelAnimationFrame(sweep.current);
     jazz.current?.stop();
     mist.current?.stop();
@@ -92,10 +96,16 @@ export function SensesHero({
   };
 
   const onSense = (id: SenseId, e: MouseEvent) => {
-    // Stroking the bag must not switch «Дотик» off; its word (or the keyboard) does.
-    const onWord = (e.target as Element).closest("[data-word]");
-    if (id === "touch" && active === "touch" && e.detail > 0 && !onWord) return;
-    choose(id);
+    if (id !== active) {
+      chosenAt.current = e.timeStamp;
+      choose(id);
+      return;
+    }
+    // The second tap opens the section, like the link. A double click or a stroke over the bag is not one.
+    if (e.timeStamp - chosenAt.current < 600) return;
+    if (e.detail > 0 && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) return;
+    const to = senses.find((s) => s.id === id);
+    if (to) router.push(`/catalog/${to.category}`);
   };
 
   const onStroke = (e: PointerEvent<HTMLButtonElement>) => {
@@ -155,6 +165,7 @@ export function SensesHero({
             type="button"
             aria-pressed={active === s.id}
             className={`${css.sense} ${css[s.id]}`}
+            onPointerDown={(e) => (press.current = { x: e.clientX, y: e.clientY })}
             onClick={(e) => onSense(s.id, e)}
             onPointerMove={s.id === "touch" ? onStroke : undefined}
           >
