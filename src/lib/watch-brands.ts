@@ -1,4 +1,4 @@
-// Brand sub-sections of «Час» in the admin list (27.12.2026). The brand is read from the product name,
+// Brand sub-sections of «Час» in the admin list and the catalogue (27.12.2026). The brand is read from the product name,
 // so nothing is stored in the database and a new watch lands in its brand by itself.
 // A new brand = one line in `watchBrands`; until then its watches are under «Інші».
 

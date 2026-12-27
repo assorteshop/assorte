@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { decades, linksOf, shownTypesOf, subsectionLabels, type Decade, type Subtype } from "@/lib/categories";
 import type { ProductCardData } from "@/lib/products";
+import { watchShelf, watchShelves } from "@/lib/watch-brands";
 import { ShowcaseCard } from "./ShowcaseCard";
 
 // The product grid of a catalogue page. For a section with sub-sections a row of switches above it
@@ -28,11 +29,16 @@ export function CatalogGrid({
   const links = linksOf(category, group).filter((l) => zherebOn || l.href !== "/zhereb");
   const [type, setType] = useState<Subtype | null>(null);
   const [picked, setDecade] = useState<Decade | null>(null);
+  const [pickedBrand, setBrand] = useState<string | null>(null);
   const ofType = type ? products.filter((p) => p.subtype === type) : products;
   // Only the decades that have records on this shelf, so a switch never leads to an empty shelf.
   const eras = decades.filter((d) => ofType.some((p) => p.decade === d.slug));
   const decade = eras.some((d) => d.slug === picked) ? picked : null;
-  const shown = decade ? ofType.filter((p) => p.decade === decade) : ofType;
+  // «Час»: brands read from the names (src/lib/watch-brands.ts), only those with watches on this shelf.
+  const shelves = new Map(ofType.map((p) => [p.id, watchShelf({ name: p.name, category: category ?? null, subtype: p.subtype ?? null })]));
+  const brands = watchShelves.filter((b) => b.slug !== "accessories" && [...shelves.values()].includes(b.slug));
+  const brand = brands.some((b) => b.slug === pickedBrand) ? pickedBrand : null;
+  const shown = ofType.filter((p) => (!decade || p.decade === decade) && (!brand || shelves.get(p.id) === brand));
 
   const chip = (on: boolean) =>
     `whitespace-nowrap rounded-full border px-5 py-2.5 text-[14px] transition-colors ${
@@ -84,6 +90,20 @@ export function CatalogGrid({
               <li key={d.slug}>
                 <button type="button" onClick={() => setDecade(d.slug)} aria-pressed={decade === d.slug} className={era(decade === d.slug)}>
                   {d.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {brands.length > 0 && (
+        <div className="-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className="flex items-center gap-2 md:flex-wrap" aria-label="Бренд">
+            <li className="pr-1 text-[13px] text-muted">Бренд</li>
+            {[{ slug: null, name: "Усі" }, ...brands].map((b) => (
+              <li key={b.name}>
+                <button type="button" onClick={() => setBrand(b.slug)} aria-pressed={brand === b.slug} className={era(brand === b.slug)}>
+                  {b.name}
                 </button>
               </li>
             ))}
