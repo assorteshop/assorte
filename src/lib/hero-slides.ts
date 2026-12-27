@@ -14,8 +14,13 @@ export type HeroSlide = {
   /** Tailwind classes that place the photo inside the frame (phone first, then md:). */
   position?: string;
   /** Words over the photo: the brand line (default), the «Жереб» or the «Тепла п'ятниця» invitation. */
-  text?: "brand" | "zhereb" | "tepla";
+  text?: "brand" | "zhereb" | "tepla" | "senses";
+  /** How long the slide stays on screen; photos use SLIDE_MS. */
+  ms?: number;
 };
+
+/** A photo with one short line and one button. */
+export const SLIDE_MS = 7000;
 
 export const heroSlides: HeroSlide[] = [
   {
@@ -86,9 +91,22 @@ export const teplaSlide: HeroSlide = {
   text: "tepla",
 };
 
-// The first screen shows the lemon at the eye, then «Жереб» and «Тепла п'ятниця» while each is on
+// «Чотири відчуття»: not a photo with words but a screen of its own (SensesHero). It stays longer,
+// so there is time to look around and choose a thing; while a sense is on, the slider waits.
+export const sensesSlide: HeroSlide = {
+  id: "senses",
+  desktop: null,
+  mobile: "",
+  bg: "#150c07",
+  alt: "",
+  text: "senses",
+  ms: 12000,
+};
+
+// The first screen shows «Чотири відчуття» (see home-hero.ts), the lemon at the eye, then «Жереб» and «Тепла п'ятниця» while each is on
 // (the home page decides, so a slide never leads to a missing page). All other photos stay above.
-export const shownHeroSlides = (zherebOn: boolean, teplaOn = false): HeroSlide[] => [
+export const shownHeroSlides = (zherebOn: boolean, teplaOn = false, sensesOn = false): HeroSlide[] => [
+  ...(sensesOn ? [sensesSlide] : []),
   heroSlides[0],
   ...(zherebOn ? [zherebSlide] : []),
   ...(teplaOn ? [teplaSlide] : []),

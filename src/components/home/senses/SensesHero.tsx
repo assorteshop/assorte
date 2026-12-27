@@ -18,10 +18,16 @@ const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 
 // First screen «Чотири відчуття»: one photo of a jazz coffee bar, where each object is a button.
 // A tap lets the visitor feel the section first (music, mist, light, leather), then offers the way in.
-export function SensesHero() {
-  const [active, setActive] = useState<SenseId | null>(null);
+// It is a slide of Hero, which keeps the chosen sense: it waits while one is on and ends it on leaving.
+export function SensesHero({
+  active,
+  setActive,
+}: {
+  active: SenseId | null;
+  setActive: (id: SenseId | null) => void;
+}) {
   const [hour, setHour] = useState(EVENING);
-  const hero = useRef<HTMLElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const jazz = useRef<Jazz | null>(null);
   const mist = useRef<Mist | null>(null);
@@ -29,13 +35,18 @@ export function SensesHero() {
   const shown = useRef(false);
   const stroke = useRef<{ t: number; x: number; y: number } | null>(null);
 
+  // No sense chosen (closed here or by the slider): silence.
+  useEffect(() => {
+    if (active) return;
+    cancelAnimationFrame(sweep.current);
+    jazz.current?.stop();
+    mist.current?.stop();
+  }, [active]);
+
   // Leaving the page or hiding the tab always ends the sound.
   useEffect(() => {
     const quiet = () => {
-      if (!document.hidden) return;
-      jazz.current?.stop();
-      mist.current?.stop();
-      setActive(null);
+      if (document.hidden) setActive(null);
     };
     document.addEventListener("visibilitychange", quiet);
     return () => {
@@ -46,7 +57,7 @@ export function SensesHero() {
       jazz.current = mist.current = null;
       setActive(null);
     };
-  }, []);
+  }, [setActive]);
 
   const sound = () =>
     (jazz.current ??= createJazz((on) => hero.current?.style.setProperty("--beat", on ? "1" : "0")));
@@ -105,8 +116,9 @@ export function SensesHero() {
   const sense = senses.find((s) => s.id === active);
 
   return (
-    <section
+    <div
       ref={hero}
+      role="group"
       aria-label="ASSORTE: звук, аромат, час і дотик"
       data-on={active ?? undefined}
       className={css.hero}
@@ -199,6 +211,6 @@ export function SensesHero() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
