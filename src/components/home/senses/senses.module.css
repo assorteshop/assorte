@@ -33,8 +33,8 @@
 .say h1{font-size:clamp(30px,3.3cqw,52px);line-height:1.05}
 .say p{font-size:clamp(20px,1.75cqw,27px);line-height:1.2}
 .panel{margin-bottom:-10px;animation:rise .5s both}
-/* On computers the link to the section takes the place of the hint, under the headline. */
-.hero[data-on] .intro p{visibility:hidden}
+/* On computers the headline stands top right, in the dark above the bag; the link stays bottom left. */
+.say.intro{left:auto;right:max(clamp(16px,2.5vw,32px),50cqw - 608px);bottom:auto;top:clamp(76px,11.5cqh,120px);text-align:right}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
 .go,.close{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(21px,1.6cqw,25px)}
@@ -63,8 +63,7 @@
  .time{--x:46%;--y:67%;--bw:16%;--bh:12.5%;--lx:46%;--ly:128%}
  .touch{--x:59%;--y:36.5%;--bw:31%;--bh:17%;--lx:46%;--ly:-10%}
  .say{width:auto;right:16px}
- .say.intro{bottom:auto;top:clamp(76px,11cqh,120px)}
- .hero[data-on] .intro p{visibility:visible}
+ .say.intro{left:16px;right:16px;top:clamp(76px,11cqh,120px);text-align:left}
  .say h1{font-size:clamp(33px,9.4cqw,64px)}
  .panel{bottom:10px;margin-bottom:0}.row{gap:0 20px}.panel .time{width:100%}
  .say.intro p{font-size:clamp(21px,5.8cqw,34px)}

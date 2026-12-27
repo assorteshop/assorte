@@ -127,11 +127,11 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
             <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-white/85">
               Продумані деталі для кращих моментів
             </p>
-            <Title className="mt-4 font-heading text-[42px] font-bold leading-[0.95] tracking-[-0.015em] sm:text-[68px] lg:text-[92px]">
+            <Title className="mt-3 font-script text-[44px] font-normal leading-[1.02] sm:text-[68px] lg:text-[88px]">
               Більше, ніж
               <br />
               просто речі{" "}
-              <Heart className="inline-block h-[0.78em] w-auto -translate-y-[0.06em] align-baseline" />
+              <Heart className="inline-block h-[0.72em] w-auto align-[-0.04em]" />
             </Title>
             <Link
               href="/catalog"
