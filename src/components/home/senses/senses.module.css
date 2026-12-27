@@ -1,0 +1,75 @@
+/* First screen «Чотири відчуття» (SensesHero). Places of the buttons are in % of the photo. */
+.hero{--cream:#fff3df;--day:0;position:relative;background:#150c07;color:var(--cream);height:100vh;height:100svh;min-height:560px;overflow:hidden;container-type:size}
+
+/* The stage always covers the screen, so buttons stay glued to the objects in the photo. */
+.stage{--ar:1.77778;--sx:.5;--w:max(100cqw,100cqh*var(--ar));position:absolute;width:var(--w);aspect-ratio:var(--ar);left:calc((100cqw - var(--w))*var(--sx));top:calc((100cqh - var(--w)/var(--ar))*.6)}
+.stage img{display:block;width:100%;height:100%;filter:brightness(calc(1 + var(--day)*.42)) saturate(calc(1 - var(--day)*.22))}
+.stage i{position:absolute;inset:0;pointer-events:none}
+.sun{background:linear-gradient(248deg,#fff1d2 0%,#dfe6ee 42%,#a9b3c4 100%);mix-blend-mode:soft-light;opacity:calc(var(--day)*.6)}
+.beam{background:linear-gradient(248deg,rgba(255,232,190,.5),rgba(255,232,190,.12) 38%,transparent 62%);mix-blend-mode:screen;opacity:calc(var(--day)*.7)}
+.dial{background:radial-gradient(circle at var(--dx) var(--dy),rgba(255,190,90,.6),rgba(255,140,40,.18) 7%,transparent 15%);mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+.amber{background:radial-gradient(circle at var(--px) var(--py),rgba(255,160,50,.55),rgba(255,120,30,.15) 12%,transparent 24%);mix-blend-mode:screen;opacity:0;transition:opacity 1.4s}
+.hero[data-on=sound] .dial{opacity:calc(.55 + var(--beat,0)*.45)}
+.hero[data-on=aroma] .amber{opacity:1}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0009,transparent 22%),linear-gradient(0deg,#000b,transparent 30%)}
+
+/* Senses: the object itself and its handwritten word are one button. */
+.sense{padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:absolute;left:var(--x);top:var(--y);width:var(--bw);height:var(--bh);outline:0;touch-action:manipulation}
+.word{position:absolute;left:var(--lx);top:var(--ly);transform:translate(-50%,-50%) rotate(var(--r,-3deg));display:grid;place-items:center;min-height:48px;padding:.2em .85em .3em;font:400 clamp(27px,2.9cqw,50px)/1 var(--font-script),cursive;white-space:nowrap;text-shadow:0 2px 12px #000,0 0 3px #000a;transition:transform .35s}
+.word svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+.word path{fill:#1a0d06a6;stroke:var(--cream);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:fill .3s,stroke .3s;animation:draw 1.5s .3s both ease-out}
+@keyframes draw{from{stroke-dashoffset:1}}
+.sense:hover .word,.sense:focus-visible .word{transform:translate(-50%,-50%) rotate(var(--r,-3deg)) scale(1.08)}
+.sense:focus-visible .word{outline:2px solid var(--cream);outline-offset:6px;border-radius:30px}
+.sense[aria-pressed=true] path{fill:var(--color-red,#b60016);stroke:#ffd9c9}
+.glow{position:absolute;inset:0;border-radius:12%;opacity:0;transition:opacity .4s;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--mx,50%) var(--my,60%),#fff 0,#ffe2b8 14%,transparent 40%)}
+.hero[data-on=touch] .glow{opacity:1}
+.hero[data-on=touch] .touch{cursor:grab;touch-action:pan-y}
+
+
+.say{position:absolute;z-index:2;left:max(clamp(16px,2.5vw,32px),50cqw - 640px);bottom:clamp(14px,3.4cqh,36px);width:min(620px,100% - 32px);font-family:var(--font-script),cursive;text-shadow:0 2px 14px #000}
+.say h1,.say p{margin:0;font-family:inherit;font-weight:400}
+.say h1{font-size:clamp(30px,3.3cqw,52px);line-height:1.05}
+.say p{font-size:clamp(20px,1.75cqw,27px);line-height:1.2}
+.panel{animation:rise .5s both}
+.phoneOnly{display:none}
+.hero[data-on] .intro{visibility:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.panel p{font-size:clamp(25px,2.5cqw,40px)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.go,.close{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(21px,1.6cqw,25px)}
+.go{border-bottom:1.5px solid;line-height:1;min-height:38px}
+.go:hover{color:#ffc9a0}
+.close{opacity:.85}
+.panel .time{display:flex;align-items:center;gap:10px;font-size:22px}
+.time input{flex:1;width:130px;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.time input::-webkit-slider-runnable-track{height:2px;background:var(--cream)}
+.time input::-moz-range-track{height:2px;background:var(--cream)}
+.time input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--color-red,#b60016);border:2px solid var(--cream)}
+.time input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--color-red,#b60016);border:2px solid var(--cream)}
+.time output{min-width:3em}
+.say :focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+
+.stage{--dx:25.9%;--dy:56%;--px:56%;--py:66%}
+.sound{--x:10%;--y:20%;--bw:38%;--bh:54%;--lx:50%;--ly:112%}
+.aroma{--x:51.5%;--y:54%;--bw:9.4%;--bh:25%;--lx:44%;--ly:120%;--r:2deg}
+.time{--x:62.6%;--y:62%;--bw:7.6%;--bh:21%;--lx:158%;--ly:88%;--r:-4deg}
+.touch{--x:74.8%;--y:31%;--bw:20%;--bh:33%;--lx:50%;--ly:120%;--r:2deg}
+@media(max-aspect-ratio:4/5){
+ .stage{--ar:.5625;--sx:.2;--dx:22.4%;--dy:61.6%;--px:74.6%;--py:65%;}
+ .word{font-size:clamp(24px,6.7cqw,52px)}
+ .sound{--x:2%;--y:45%;--bw:50%;--bh:24%;--lx:42%;--ly:121%}
+ .aroma{--x:66%;--y:57%;--bw:17%;--bh:14.5%;--lx:52%;--ly:124%}
+ .time{--x:46%;--y:67%;--bw:16%;--bh:12.5%;--lx:46%;--ly:128%}
+ .touch{--x:59%;--y:36.5%;--bw:31%;--bh:17%;--lx:46%;--ly:-10%}
+ .say{width:auto;right:16px}
+ .say.intro{bottom:auto;top:clamp(76px,11cqh,120px)}
+ .hero[data-on] .intro{visibility:visible}
+ .phoneOnly{display:inline}.wideOnly{display:none}
+ .say h1{font-size:clamp(33px,9.4cqw,64px)}
+ .panel{bottom:10px}.panel p{display:none}.row{gap:0 20px}.panel .time{width:100%}
+ [data-on=time] .close{display:none}
+ .say.intro p{font-size:clamp(21px,5.8cqw,34px)}
+}
+@media(prefers-reduced-motion:reduce){.hero *{animation:none!important;transition:none!important}}
