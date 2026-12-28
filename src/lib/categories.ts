@@ -93,7 +93,7 @@ export const categories: Category[] = [
 //          Аксесуари — Ремені / Гаманці (12.12.2026).
 //          Майстерня — handmade bags made to order (12.12.2026), no kinds; see src/lib/handmade.ts.
 // «Аромат»: Для чоловіків / Для жінок (audience men / women); Бренд — Dolce & Gabbana / Giorgio Armani /
-//          Montblanc / Jean Paul Gaultier / Yves Saint Laurent (15–16.12.2026, subtype, for both groups; supabase/migration-aroma-brands.sql).
+//          Montblanc / Jean Paul Gaultier / Yves Saint Laurent / Viktor & Rolf (15–28.12.2026, subtype, for both groups; supabase/migration-aroma-brands.sql).
 // «Звук»:  Вініл — Рок / Джаз, фанк, соул / Класика / Перший прес (+ a «Жереб» link to /zhereb); Музика — Програвачі вінілових платівок / Головки звукознімача / Голки звукознімача.
 export type Audience = "men" | "women" | "kids" | "bags" | "gloves" | "accessories" | "workshop" | "vinyl" | "music" | "zhereb";
 export type Subtype =
@@ -103,7 +103,7 @@ export type Subtype =
   | "belts" | "wallets"
   | "rock" | "jazz-funk-soul" | "classical" | "first-press"
   | "turntables" | "cartridges" | "styli"
-  | "dolce-gabbana" | "giorgio-armani" | "montblanc" | "jean-paul-gaultier" | "yves-saint-laurent";
+  | "dolce-gabbana" | "giorgio-armani" | "montblanc" | "jean-paul-gaultier" | "yves-saint-laurent" | "viktor-rolf";
 
 export type Group = {
   slug: Audience;
@@ -135,6 +135,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
       { slug: "montblanc", name: "Montblanc" },
       { slug: "jean-paul-gaultier", name: "Jean Paul Gaultier" }, // 16.12.2026
       { slug: "yves-saint-laurent", name: "Yves Saint Laurent" }, // 16.12.2026
+      { slug: "viktor-rolf", name: "Viktor & Rolf" }, // 28.12.2026
     ],
   },
   watches: {
