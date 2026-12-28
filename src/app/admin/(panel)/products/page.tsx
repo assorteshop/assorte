@@ -26,6 +26,9 @@ export default async function AdminProducts(props: PageProps<"/admin/products">)
       ) : (
         <ProductList products={products as AdminProduct[]} initial={initial} />
       )}
+      <p className="mt-8 text-right text-[13px]">
+        <Link href="/admin/photos" className="text-muted underline underline-offset-4 hover:text-red">Зайві фото у сховищі</Link>
+      </p>
     </>
   );
 }
