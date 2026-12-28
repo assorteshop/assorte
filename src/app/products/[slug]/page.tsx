@@ -1,3 +1,4 @@
+import { shownVideo } from "@/lib/product-video";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -86,6 +87,7 @@ async function Content(props: PageProps<"/products/[slug]">) {
         <div className="md:col-start-1">
           <ProductGallery
             images={product.images.length > 0 ? product.images : product.image_url ? [product.image_url] : []}
+            video={shownVideo(product)}
             alt={product.name}
             badge={product.badge}
             sale={oldPriceOf(product) !== null}

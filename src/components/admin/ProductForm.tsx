@@ -6,6 +6,8 @@ import { saveProduct, type FormState } from "@/app/admin/actions";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { vinylMoods, type VinylInfo } from "@/lib/vinyl";
 import type { ProductSupply } from "@/lib/product-supply";
+import type { ProductVideo } from "@/lib/product-video";
+import { VideoFields } from "./VideoFields";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { fromPriceRow } from "@/lib/sale-price";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
@@ -33,6 +35,7 @@ type Product = {
   subtype?: string | null;
   decade?: string | null;
   vinyl?: VinylInfo | null;
+  video?: ProductVideo | null;
   sort_order: number;
 };
 
@@ -101,6 +104,7 @@ export function ProductForm({
   const [specs, setSpecs] = useState<{ name: string; value: string }[]>(product?.specs ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [videoBusy, setVideoBusy] = useState(false);
 
   const onName = (v: string) => {
     setName(v);
@@ -365,6 +369,8 @@ export function ProductForm({
         <p role="alert" className="mt-2 min-h-5 text-[13px] text-red">{uploadError}</p>
       </fieldset>
 
+      <VideoFields video={product?.video} folder={/^[a-z0-9-]+$/.test(slug) && slug ? slug : "misc"} onBusy={setVideoBusy} />
+
       <SupplyFields supply={supply} />
 
       <fieldset className="space-y-3">
@@ -391,7 +397,7 @@ export function ProductForm({
         <p role="alert" className="min-h-5 text-[13px] text-red">{state.error}</p>
         <button
           type="submit"
-          disabled={pending || uploading}
+          disabled={pending || uploading || videoBusy}
           className="mt-2 rounded-[4px] bg-red px-8 py-4 text-[15px] font-medium text-white disabled:opacity-60"
         >
           {pending ? "Зберігаємо…" : "Зберегти"}

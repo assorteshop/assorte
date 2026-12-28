@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import type { ProductVideo } from "./product-video";
 import { shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
 import { zhereb } from "@/content/zhereb";
@@ -31,13 +32,15 @@ export type Product = {
   decade?: Decade | null;
   /** Vinyl only: edition passport, «Кому підійде», tracklist, Spotify, mood (see src/lib/vinyl.ts). */
   vinyl?: VinylInfo | null;
+  /** The advertising clip (see src/lib/product-video.ts); show it only through `shownVideo`. */
+  video?: ProductVideo | null;
 };
 
 // A catalogue card: all products sharing one article collapse into a single card.
 export type ProductCardData = Product & { variantCount: number; priceFrom: boolean };
 
 const columns =
-  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype, decade, vinyl";
+  "id, slug, name, tagline, description, price_uah, badge, image_url, images, category, colors, article, variant_label, specs, mono_parts, old_price_uah, audience, subtype, decade, vinyl, video";
 
 // Shown only while Supabase is not configured, so the layout can be reviewed.
 // Names, taglines and prices come from the approved homepage design.

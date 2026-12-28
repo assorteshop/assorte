@@ -19,7 +19,7 @@ export async function PopularProducts() {
     <PopularCarousel>
       <PicksTile />
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <ProductCard key={p.id} product={p} withVideo />
       ))}
     </PopularCarousel>
   );

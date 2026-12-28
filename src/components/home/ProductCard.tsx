@@ -6,19 +6,25 @@ import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { PartsButton } from "@/components/cart/PartsButton";
 import { formatUah } from "@/lib/format";
 import type { ProductCardData } from "@/lib/products";
+import { shownVideo } from "@/lib/product-video";
+import { ClipVideo } from "@/components/product/ClipVideo";
 import { oldPriceOf } from "@/lib/sale-price";
 import { OldPrice } from "@/components/catalog/OldPrice";
 import { SaleCorner } from "@/components/catalog/SaleCorner";
 
 // Soft card (design v2, variant B): one warm rounded block, the photo fills its whole top,
 // name and price sit inside the block, bold price in the heading font, the heart cart button.
-export function ProductCard({ product }: { product: ProductCardData }) {
+// `withVideo` («Популярні товари»): the product's advertising clip plays in place of the photo.
+export function ProductCard({ product, withVideo = false }: { product: ProductCardData; withVideo?: boolean }) {
   const href = `/products/${product.slug}`;
   const oldPrice = oldPriceOf(product);
+  const video = withVideo ? shownVideo(product) : null;
   return (
     <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[36px] bg-[#f3eee8]">
       <div className="relative aspect-square overflow-hidden rounded-[36px] bg-[#ebe4dc]">
-        {product.image_url && (
+        {video ? (
+          <ClipVideo src={video.url} poster={video.poster ?? product.image_url} label={`Відео: ${product.name}`} queued className="absolute inset-0 size-full object-cover" />
+        ) : product.image_url && (
           <Image
             src={product.image_url}
             alt={product.name}

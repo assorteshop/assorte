@@ -1,3 +1,4 @@
+import { shownVideo } from "@/lib/product-video";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Banknote, CreditCard, Mail, Truck } from "lucide-react";
@@ -74,6 +75,7 @@ export async function QuickView({ slug }: { slug: string }) {
         <div className="md:self-start">
           <ProductGallery
             images={images}
+            video={shownVideo(product)}
             alt={product.name}
             badge={product.badge}
             sale={oldPrice !== null}
