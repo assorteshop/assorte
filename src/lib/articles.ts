@@ -156,9 +156,9 @@ export async function getPublishedArticleSlugs(): Promise<{ slug: string; update
 
 // The homepage keeps working with these defaults if the table is empty or unreachable.
 export const defaultBanners: Banner[] = [
-  { slot: 1, eyebrow: "Заряд енергії скрізь, де ти", title: "Надійний павербанк для активного життя", body: null, button_label: "Дізнатися більше", href: "/catalog/tech", image_url: null, tone: "light" },
+  { slot: 1, eyebrow: "Заряд енергії скрізь, де ти", title: "Надійний павербанк для активного життя", body: null, button_label: "Дізнатися більше", href: "/catalog", image_url: null, tone: "light" },
   { slot: 2, eyebrow: "Подарунки з характером", title: "Скриньки, які дивують", body: "Більше, ніж подарунок — це емоція.", button_label: "До колекції", href: "/catalog/gifts", image_url: null, tone: "red" },
-  { slot: 3, eyebrow: "Теплі аксесуари на кожен день", title: "Стиль, комфорт і турбота", body: null, button_label: "Переглянути", href: "/catalog/style", image_url: null, tone: "light" },
+  { slot: 3, eyebrow: "Теплі аксесуари на кожен день", title: "Стиль, комфорт і турбота", body: null, button_label: "Переглянути", href: "/catalog", image_url: null, tone: "light" },
 ];
 
 type BannerRow = Omit<Banner, "href"> & {

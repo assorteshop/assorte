@@ -26,8 +26,7 @@ describe("categories", () => {
   });
 
   it("renames the older sections and gives «Звук» sub-sections with their own types", () => {
-    expect(categories.slice(4).map((c) => c.name)).toEqual(["Швидкість", "Гаджет", "Подарунки", "Стиль", "Тепло"]);
-    expect(categories.find((c) => c.slug === "auto")?.caption).toBe("авто і мото");
+    expect(categories.slice(4).map((c) => c.name)).toEqual(["Подарунки"]);
     expect(groupsOf("sound").map((g) => g.name)).toEqual(["Вініл", "Музика", "Жереб"]);
     expect(typesOf("sound", "music").map((t) => t.name)).toEqual(["Програвачі вінілових платівок", "Головки звукознімача", "Голки звукознімача"]);
   });
@@ -58,18 +57,18 @@ describe("categories", () => {
     expect(typesOf("watches", "men").map((t) => t.slug)).toEqual(["wrist", "smart", "accessories"]);
     expect(getGroup("watches", "bags")).toBeUndefined();
     expect(getGroup("touch", "men")).toBeUndefined();
-    expect(hasSubsections("tech")).toBe(false);
-    expect(groupsOf("tech")).toEqual([]);
+    expect(hasSubsections("gifts")).toBe(false);
+    expect(groupsOf("gifts")).toEqual([]);
   });
 });
 
-describe("hidden sections (12.12.2026)", () => {
-  it("hides Швидкість, Гаджет, Стиль, Тепло from visitors but keeps them for the admin", async () => {
+describe("removed sections (28.12.2026)", () => {
+  it("has only Аромат, Час, Звук, Дотик, Подарунки, for visitors and in the admin", async () => {
     const { shownCategories, getShownCategory } = await import("./categories");
     expect(shownCategories.map((c) => c.name)).toEqual(["Аромат", "Час", "Звук", "Дотик", "Подарунки"]);
     expect(getShownCategory("tech")).toBeUndefined();
     expect(getShownCategory("touch")?.name).toBe("Дотик");
-    expect(categories.map((c) => c.slug)).toContain("climate");
+    expect(categories).toEqual(shownCategories);
   });
 });
 

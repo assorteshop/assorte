@@ -13,7 +13,7 @@ const product: Product = {
   badge: null,
   image_url: "https://example.com/a.jpg",
   images: ["https://example.com/a.jpg", "/products/b.jpg"],
-  category: "tech",
+  category: "gifts",
   colors: [],
   article: "UPS-10",
   variant_label: null,
@@ -23,7 +23,7 @@ const base = "https://assorte.com.ua";
 
 describe("productJsonLd", () => {
   const parsed = JSON.parse(
-    jsonLdString(productJsonLd({ product, category: getCategory("tech"), base, description: "Опис" })),
+    jsonLdString(productJsonLd({ product, category: getCategory("gifts"), base, description: "Опис" })),
   );
   const product_ = parsed.find((b: { "@type": string }) => b["@type"] === "Product");
   const crumbs = parsed.find((b: { "@type": string }) => b["@type"] === "BreadcrumbList");
@@ -38,7 +38,7 @@ describe("productJsonLd", () => {
   it("has Home > Category > Product breadcrumbs", () => {
     expect(crumbs.itemListElement.map((i: { name: string }) => i.name)).toEqual([
       "Головна",
-      getCategory("tech")!.name,
+      getCategory("gifts")!.name,
       product.name,
     ]);
   });

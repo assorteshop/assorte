@@ -62,11 +62,7 @@ const service = [
 ];
 
 const categoryTagline: Record<CategorySlug, string> = {
-  tech: "Корисні технології",
   gifts: "Незвичайні подарунки",
-  style: "Стиль і комфорт",
-  climate: "Комфортний клімат",
-  auto: "Для авто та мото",
   watches: "Час і стиль",
   aroma: "Аромат",
   sound: "Вініл і музика",

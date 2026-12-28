@@ -47,7 +47,7 @@ describe("parseArticleForm", () => {
   });
 
   it("only accepts the real categories", () => {
-    expect(parseArticleForm(form({ category_slug: "tech" })).ok).toBe(true);
+    expect(parseArticleForm(form({ category_slug: "gifts" })).ok).toBe(true);
     expect(parseArticleForm(form({ category_slug: "tech-gadgets" })).ok).toBe(false);
   });
 

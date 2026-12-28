@@ -1,4 +1,4 @@
-export type CategorySlug = "aroma" | "watches" | "sound" | "touch" | "tech" | "gifts" | "style" | "climate" | "auto";
+export type CategorySlug = "aroma" | "watches" | "sound" | "touch" | "gifts";
 
 export type Category = {
   slug: CategorySlug;
@@ -12,7 +12,7 @@ export type Category = {
 };
 
 // The four brand sections come first, in the brand order «Аромат · Час · Звук · Дотик» (9.12.2026);
-// then «Швидкість», then the other older sections (renamed 9.12.2026: Гаджет, Стиль, Тепло, Швидкість; slugs and addresses unchanged).
+// then «Подарунки». Швидкість, Гаджет, Стиль, Тепло were removed for good on 28.12.2026 (supabase/remove-old-sections-*.sql).
 export const categories: Category[] = [
   {
     slug: "aroma",
@@ -43,43 +43,11 @@ export const categories: Category[] = [
     description: "Шкіряні сумки, рюкзаки та рукавички.",
   },
   {
-    slug: "auto",
-    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
-    name: "Швидкість",
-    caption: "авто і мото",
-    eyebrow: "Auto & Moto",
-    description: "Корисні аксесуари та речі для автомобіля й мотоцикла.",
-  },
-  {
-    slug: "tech",
-    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
-    name: "Гаджет",
-    eyebrow: "Tech & Gadgets",
-    description:
-      "Незвичайні корисні гаджети: повербанки, органайзери для техніки, компактні пристрої для щоденного життя. Ставка на дизайн і користь.",
-  },
-  {
     slug: "gifts",
     name: "Подарунки",
     eyebrow: "Подарунки",
     description:
       "Незвичайні подарунки, головоломки, механічні скриньки та оригінальні речі.",
-  },
-  {
-    slug: "style",
-    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
-    name: "Стиль",
-    eyebrow: "Style & Comfort",
-    description:
-      "Практичні аксесуари, сумки-муфти, речі для комфорту та сезонні знахідки.",
-  },
-  {
-    slug: "climate",
-    hidden: true, // hidden 12.12.2026 at the founder's request, not deleted
-    name: "Тепло",
-    eyebrow: "Climate",
-    description:
-      "Техніка для комфортного клімату вдома й в офісі: обігрів, охолодження та свіже повітря.",
   },
 ];
 

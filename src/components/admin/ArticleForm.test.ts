@@ -27,7 +27,7 @@ describe("ArticleForm renders", () => {
           id: "a1", slug: "yak-vybraty", title: "Як вибрати", excerpt: "e", body: "b", cover_url: null,
           related_slugs: [], is_published: true, seo_title: "SEO", meta_description: "M",
           faq: [{ q: "Q1?", a: "A1" }], sources: [{ label: "Doc", url: "https://example.com" }],
-          category_slug: "tech", primary_product_id: products[0].id, target_query: "як вибрати",
+          category_slug: "gifts", primary_product_id: products[0].id, target_query: "як вибрати",
         },
       }),
     );

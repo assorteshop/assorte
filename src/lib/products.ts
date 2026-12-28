@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { categories, shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
+import { shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
 import { zhereb } from "@/content/zhereb";
 import type { VinylInfo } from "./vinyl";
@@ -52,7 +52,7 @@ const designPlaceholders: Product[] = [
     badge: "Хіт",
     image_url: null,
     images: [],
-    category: "tech",
+    category: "gifts",
     article: null,
     variant_label: null,
     specs: [],
@@ -68,7 +68,7 @@ const designPlaceholders: Product[] = [
     badge: "Новинка",
     image_url: null,
     images: [],
-    category: "style",
+    category: "gifts",
     article: null,
     variant_label: null,
     specs: [],
@@ -104,11 +104,10 @@ function lifetime() {
 export const withoutZhereb = <T extends { article?: string | null }>(rows: T[]) =>
   rows.filter((p) => !isZherebArticle(p.article));
 
-// Products of hidden sections (Швидкість, Гаджет, Стиль, Тепло since 12.12.2026) stay in the database
-// and keep their own pages, but do not show in search, «Новинки» or «Популярні».
-const hiddenSlugs = new Set<string>(categories.filter((c) => c.hidden).map((c) => c.slug));
+// A product of a hidden or removed section does not show in search, «Новинки» or «Популярні».
+const shownSlugs = new Set<string>(shownCategories.map((c) => c.slug));
 export const withoutHiddenSections = <T extends { category?: string | null }>(rows: T[]) =>
-  rows.filter((p) => !p.category || !hiddenSlugs.has(p.category));
+  rows.filter((p) => !p.category || shownSlugs.has(p.category));
 
 export function collapseVariants(products: Product[]): ProductCardData[] {
   const groups = new Map<string, Product[]>();
