@@ -3,7 +3,10 @@
 import { useActionState, useState } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { saveSectionBanners, type FormState } from "@/app/admin/actions";
-import { MAX_SLIDES, STRIP_MAX, type SectionBanners } from "@/lib/section-banners";
+import { VIDEO_MAX_MB } from "@/lib/product-video";
+import { BANNER_FOLDER, bannerPath, bannerUrl, MAX_SLIDES, STRIP_MAX, type BannerSlide, type SectionBanners } from "@/lib/section-banners";
+import { uploadImage, uploadVideo } from "@/lib/upload";
+import { lastFrame } from "./VideoFields";
 
 export type BannerProduct = { slug: string; label: string };
 
@@ -19,8 +22,10 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
   const [text, setText] = useState(banners.strip.text);
   const [href, setHref] = useState(banners.strip.href);
   const [side, setSide] = useState(banners.side);
-  const [slides, setSlides] = useState(() => banners.slides.map((slug, id) => ({ id, slug })));
+  const [slides, setSlides] = useState(() => banners.slides.map((s, id) => ({ ...s, id })));
   const [nextId, setNextId] = useState(banners.slides.length);
+  const [busy, setBusy] = useState(0);
+  const change = (id: number, part: Partial<BannerSlide>) => setSlides((prev) => prev.map((x) => (x.id === id ? { ...x, ...part } : x)));
 
   // A product hidden from the site since then stays visible here, so it can be replaced.
   const options = (value: string) => (
@@ -69,26 +74,30 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
       <fieldset className={box}>
         <legend className="px-1 text-[16px]">2. Слайдер між брендами й товарами</legend>
         <p className="text-[13px] text-muted">
-          Ролик, назва й ціна беруться з товару. Позначка ▶ — у товару є рекламне відео; без нього буде фото. На сторінках «Для чоловіків» і «Для жінок»
-          показуються лише відповідні товари.
+          Широкий ролик або картинка на весь банер: 1840×800, MP4 до {VIDEO_MAX_MB} МБ, без звуку, 8–10 секунд. Внизу зліва стоїть кнопка «Детальніше», вона веде
+          на обраний товар: лишіть там вільне місце. Поки широкого ролика немає, показується квадратний ролик або фото товару. На телефоні грає
+          квадратний ролик товару (▶ у списку), а якщо його немає — широкий. На «Для чоловіків» і «Для жінок» видно лише відповідні товари.
         </p>
-        <ul className="space-y-2">
+        <input type="hidden" name="slides" value={JSON.stringify(slides.map(({ product, clip, picture }) => ({ product, clip, picture })))} />
+        <ul className="space-y-3">
           {slides.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-2">
+            <li key={s.id} className="rounded-[4px] border border-line p-3">
+              <div className="flex items-center gap-2">
               <span className="w-5 text-[13px] text-muted">{i + 1}</span>
               <select
-                name="slide"
-                aria-label={`Слайд ${i + 1}`}
-                value={s.slug}
-                onChange={(e) => setSlides((prev) => prev.map((x) => (x.id === s.id ? { ...x, slug: e.target.value } : x)))}
+                aria-label={`Товар банера ${i + 1}`}
+                value={s.product}
+                onChange={(e) => change(s.id, { product: e.target.value })}
                 className={field}
               >
                 <option value="">Оберіть товар…</option>
-                {options(s.slug)}
+                {options(s.product)}
               </select>
               <button type="button" aria-label="Вище" disabled={i === 0} onClick={() => move(i, -1)} className={icon}><ChevronUp size={16} /></button>
               <button type="button" aria-label="Нижче" disabled={i === slides.length - 1} onClick={() => move(i, 1)} className={icon}><ChevronDown size={16} /></button>
-              <button type="button" aria-label="Прибрати слайд" onClick={() => setSlides((prev) => prev.filter((x) => x.id !== s.id))} className={icon}><X size={16} /></button>
+              <button type="button" aria-label="Прибрати банер" onClick={() => setSlides((prev) => prev.filter((x) => x.id !== s.id))} className={icon}><X size={16} /></button>
+              </div>
+              <SlideMedia slide={s} onChange={(part) => change(s.id, part)} onBusy={(on) => setBusy((n) => n + (on ? 1 : -1))} />
             </li>
           ))}
         </ul>
@@ -96,12 +105,12 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
           <button
             type="button"
             onClick={() => {
-              setSlides((prev) => [...prev, { id: nextId, slug: "" }]);
+              setSlides((prev) => [...prev, { id: nextId, product: "", clip: "", picture: "" }]);
               setNextId(nextId + 1);
             }}
             className="rounded-[4px] border border-graphite px-4 py-2.5 text-[13px]"
           >
-            + Додати слайд
+            + Додати банер
           </button>
         )}
       </fieldset>
@@ -119,10 +128,75 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
         <p role="status" className={`min-h-5 text-[13px] ${state.error ? "text-red" : "text-muted"}`}>
           {state.error ?? (submitted && !pending ? "Збережено." : "")}
         </p>
-        <button type="submit" disabled={pending} className="mt-2 rounded-[4px] bg-red px-8 py-4 text-[15px] font-medium text-white disabled:opacity-60">
+        <button type="submit" disabled={pending || busy > 0} className="mt-2 rounded-[4px] bg-red px-8 py-4 text-[15px] font-medium text-white disabled:opacity-60">
           {pending ? "Зберігаємо…" : "Зберегти"}
         </button>
       </div>
     </form>
+  );
+}
+
+/** The banner's own file: a clip (with a still picture, chosen or taken from the last frame) or just a picture. */
+function SlideMedia({ slide, onChange, onBusy }: { slide: BannerSlide; onChange: (part: Partial<BannerSlide>) => void; onBusy: (on: boolean) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const has = slide.clip || slide.picture;
+
+  const add = async (list: FileList | null) => {
+    const files = Array.from(list ?? []);
+    if (!files.length) return;
+    const movie = files.find((f) => f.type.startsWith("video/"));
+    const image = files.find((f) => f.type.startsWith("image/"));
+    setError("");
+    setBusy(true);
+    onBusy(true);
+    try {
+      const frame = movie ? await lastFrame(movie) : null;
+      const clip = movie ? bannerPath(await uploadVideo(movie, BANNER_FOLDER)) : "";
+      const still = image ?? frame;
+      const picture = still ? bannerPath(await uploadImage(still, BANNER_FOLDER)) : "";
+      onChange({ clip, picture });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не вдалося завантажити.");
+    }
+    setBusy(false);
+    onBusy(false);
+  };
+
+  return (
+    <div className="mt-3 pl-7">
+      {has && (
+        <div className="mb-3 max-w-[460px]">
+          {slide.clip ? (
+            <video key={slide.clip} src={bannerUrl(slide.clip)} poster={slide.picture ? bannerUrl(slide.picture) : undefined} muted loop playsInline controls preload="none" className="aspect-[23/10] w-full rounded-[4px] border border-line bg-white object-cover" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={bannerUrl(slide.picture)} alt="" className="aspect-[23/10] w-full rounded-[4px] border border-line bg-white object-cover" />
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="inline-block cursor-pointer rounded-[4px] border border-graphite px-4 py-2.5 text-[13px]">
+          {busy ? "Завантажуємо…" : has ? "Замінити рекламу" : "+ Завантажити рекламу (відео або фото)"}
+          <input
+            type="file"
+            accept="video/mp4,image/jpeg,image/png,image/webp"
+            multiple
+            disabled={busy}
+            onChange={(e) => {
+              add(e.target.files);
+              e.target.value = "";
+            }}
+            className="sr-only"
+          />
+        </label>
+        {has && !busy && (
+          <button type="button" onClick={() => onChange({ clip: "", picture: "" })} className="text-[12px] text-red underline underline-offset-4">
+            Прибрати рекламу
+          </button>
+        )}
+      </div>
+      {error && <p role="alert" className="mt-2 text-[13px] text-red">{error}</p>}
+    </div>
   );
 }

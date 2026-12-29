@@ -5,43 +5,53 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ClipVideo } from "@/components/product/ClipVideo";
-import { formatUah } from "@/lib/format";
-import type { ProductCardData } from "@/lib/products";
-import { shownVideo } from "@/lib/product-video";
-import { oldPriceOf } from "@/lib/sale-price";
-import { OldPrice } from "./OldPrice";
 
 const PHOTO_MS = 7000;
 
-// The advertising slider of a section page: one product per slide. A slide with a clip moves on when
-// the clip ends, a slide with a photo after a few seconds. One slide alone just repeats its clip.
-export function AdSlider({ products }: { products: ProductCardData[] }) {
+export type AdMedia = { clip: string | null; picture: string | null };
+export type AdSlide = {
+  href: string;
+  name: string;
+  /** Made for this place, 1840×800. */
+  wide: AdMedia | null;
+  /** The product's own square clip or photo: on phones, and on computers until a wide one is uploaded. */
+  square: AdMedia;
+};
+
+function Media({ media, label, fit, onEnded, sizes }: { media: AdMedia; label: string; fit: string; onEnded?: () => void; sizes: string }) {
+  if (media.clip) return <ClipVideo src={media.clip} poster={media.picture} label={`Відео: ${label}`} onEnded={onEnded} className={`absolute inset-0 size-full ${fit}`} />;
+  return media.picture && <Image src={media.picture} alt={label} fill sizes={sizes} className={fit} />;
+}
+
+// The advertising slider of a section page: one clip across the whole banner, «Детальніше» leads to the product.
+// A clip moves the slider on when it ends, a picture after a few seconds. One slide alone just repeats.
+export function AdSlider({ slides }: { slides: AdSlide[] }) {
   const strip = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const many = products.length > 1;
+  const many = slides.length > 1;
 
   const show = (i: number) => {
     const el = strip.current;
-    if (!el) return;
-    el.scrollTo({ left: ((i + products.length) % products.length) * el.clientWidth, behavior: "smooth" });
+    el?.scrollTo({ left: ((i + slides.length) % slides.length) * el.clientWidth, behavior: "smooth" });
   };
   const onScroll = () => {
     const el = strip.current;
     if (el?.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth));
   };
 
-  const current = products[active];
-  const still = many && current && !shownVideo(current);
   useEffect(() => {
-    if (!still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!many || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = slides[active];
+    const shown = window.matchMedia("(min-width: 1024px)").matches ? (s?.wide ?? s?.square) : (s?.square.clip ? s.square : (s?.wide ?? s?.square));
+    if (!shown || shown.clip) return;
     const t = setTimeout(() => {
       const el = strip.current;
-      el?.scrollTo({ left: ((active + 1) % products.length) * el.clientWidth, behavior: "smooth" });
+      el?.scrollTo({ left: ((active + 1) % slides.length) * el.clientWidth, behavior: "smooth" });
     }, PHOTO_MS);
     return () => clearTimeout(t);
-  }, [still, active, products.length]);
+  }, [many, active, slides]);
 
-  if (products.length === 0) return null;
+  if (slides.length === 0) return null;
   const arrow = "grid size-9 place-items-center rounded-full border border-line bg-white transition-colors hover:border-red hover:text-red";
 
   return (
@@ -51,46 +61,38 @@ export function AdSlider({ products }: { products: ProductCardData[] }) {
         onScroll={onScroll}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[32px] bg-graphite [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((p, i) => {
-          const video = shownVideo(p);
-          const picture = video?.poster ?? p.image_url;
-          const oldPrice = oldPriceOf(p);
-          const href = `/products/${p.slug}`;
-          const tab = i === active ? undefined : -1;
+        {slides.map((s, i) => {
+          const onEnded = many ? () => show(i + 1) : undefined;
+          // Phones: the product's square clip fills the screen better than a wide one; without it the wide one is shown whole.
+          const phone = s.square.clip ? s.square : (s.wide ?? s.square);
+          const backdrop = (m: AdMedia) => m.picture && <Image src={m.picture} alt="" aria-hidden fill sizes="200px" className="scale-125 object-cover opacity-40 blur-3xl" />;
           return (
-            <article key={p.id} className="relative flex w-full shrink-0 snap-center snap-always flex-col overflow-hidden text-white lg:flex-row-reverse">
-              {picture && (
-                // The same picture, blurred, colours the whole banner to match the clip.
-                <Image src={picture} alt="" aria-hidden fill sizes="200px" className="scale-125 object-cover opacity-30 blur-3xl" />
-              )}
-              <Link href={href} tabIndex={-1} aria-hidden className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#ebe4dc] lg:w-1/2 lg:max-w-[460px]">
-                {video ? (
-                  <ClipVideo
-                    src={video.url}
-                    poster={picture}
-                    label={`Відео: ${p.name}`}
-                    onEnded={many ? () => show(i + 1) : undefined}
-                    className="absolute inset-0 size-full object-cover"
-                  />
-                ) : (
-                  p.image_url && <Image src={p.image_url} alt="" fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
-                )}
+            <article key={i} className="relative w-full shrink-0 snap-center snap-always overflow-hidden">
+              <Link href={s.href} tabIndex={-1} aria-hidden className="block">
+                <div className="relative aspect-square overflow-hidden lg:hidden">
+                  {backdrop(phone)}
+                  <Media media={phone} label={s.name} fit="object-contain" onEnded={onEnded} sizes="100vw" />
+                </div>
+                <div className="relative hidden aspect-[23/10] overflow-hidden lg:block">
+                  {s.wide ? (
+                    <Media media={s.wide} label={s.name} fit="object-cover" onEnded={onEnded} sizes="1100px" />
+                  ) : (
+                    // No wide clip yet: the square one in the middle, its edges melting into its own colours.
+                    <>
+                      {backdrop(s.square)}
+                      <div className="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+                        <Media media={s.square} label={s.name} fit="object-cover" onEnded={onEnded} sizes="480px" />
+                      </div>
+                    </>
+                  )}
+                </div>
               </Link>
-              <div className="relative flex flex-1 flex-col items-start justify-center p-6 pb-7 lg:p-8 xl:p-12">
-                <h2 className="line-clamp-4 font-heading text-[24px] font-medium leading-[1.15] tracking-[-0.01em] lg:text-[22px] xl:text-[32px]">{p.name}</h2>
-                {p.tagline && <p className="mt-3 line-clamp-2 text-[15px] leading-snug text-white/80">{p.tagline}</p>}
-                <p className="mt-5 flex items-baseline gap-3 font-heading text-[24px] font-bold leading-none lg:mt-4 xl:mt-5 xl:text-[28px]">
-                  <span>
-                    {p.priceFrom && <span className="mr-1 font-sans text-[15px] font-normal text-white/75">від</span>}
-                    {formatUah(p.price_uah)}
-                  </span>
-                  {oldPrice !== null && <OldPrice value={oldPrice} className="text-[16px] font-normal" />}
-                </p>
+              <div className="p-5 lg:absolute lg:bottom-0 lg:left-0 lg:p-8">
                 <Link
-                  href={href}
-                  tabIndex={tab}
-                  aria-label={`Детальніше: ${p.name}`}
-                  className="mt-7 inline-flex lg:mt-5 xl:mt-7 items-center gap-2 rounded-full bg-red px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-white hover:text-red"
+                  href={s.href}
+                  tabIndex={i === active ? undefined : -1}
+                  aria-label={`Детальніше: ${s.name}`}
+                  className="flex items-center justify-center gap-2 rounded-full bg-red px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-white hover:text-red lg:inline-flex"
                 >
                   Детальніше <ArrowRight size={16} aria-hidden />
                 </Link>
@@ -105,12 +107,12 @@ export function AdSlider({ products }: { products: ProductCardData[] }) {
             <ChevronLeft size={18} />
           </button>
           <div className="flex gap-2.5">
-            {products.map((p, i) => (
+            {slides.map((s, i) => (
               <button
-                key={p.id}
+                key={i}
                 type="button"
                 onClick={() => show(i)}
-                aria-label={`Банер ${i + 1} з ${products.length}`}
+                aria-label={`Банер ${i + 1} з ${slides.length}`}
                 aria-current={i === active}
                 className={`size-[11px] rounded-full border transition-colors ${i === active ? "border-graphite bg-graphite" : "border-[#c9c2ba] hover:border-graphite"}`}
               />

@@ -1,16 +1,20 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { Suspense } from "react";
 import { groupByCategory } from "@/lib/catalog-groups";
 import type { ProductCardData } from "@/lib/products";
 import { ShowcaseCard } from "./ShowcaseCard";
 import { getCategory, getGroup, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
 import { getProducts, getProductsBySlugs, isZherebLive } from "@/lib/products";
+import { shownVideo } from "@/lib/product-video";
+import { bannerUrl } from "@/lib/section-banners";
 import { getSectionBanners } from "@/lib/section-banners-server";
-import { AdSlider } from "./AdSlider";
+import { AdSlider, type AdSlide } from "./AdSlider";
 import { SideBanner } from "./SideBanner";
 import { ArticleCardView } from "@/components/blog/ArticleCardView";
 import { getArticlesByCategory } from "@/lib/articles";
 import { CatalogGrid } from "./CatalogGrid";
+import { SIDE_GRID } from "./side-grid";
 import { CatalogPills, CatalogSideNav } from "./CatalogNav";
 import { SearchBox } from "./SearchBox";
 
@@ -44,12 +48,26 @@ function Grouped({ products }: { products: ProductCardData[] }) {
   );
 }
 
+/** Sections laid out by the founder's sketch: centred name, full-width switches, the menu level with the banner. */
+const sketched = (category?: CategorySlug) => category === "aroma";
+
 async function Grid({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const [products, zherebOn] = await Promise.all([getProducts(category, audience), isZherebLive()]);
   if (!category) return <Grouped products={products} />;
-  const ads = await getProductsBySlugs((await getSectionBanners(category)).slides);
-  // «Для чоловіків» does not advertise a women's perfume, and the other way round.
-  const slides = ads.filter((p) => !audience || p.category !== category || p.audience === audience);
+  const { slides } = await getSectionBanners(category);
+  const advertised = await getProductsBySlugs(slides.map((s) => s.product));
+  const ads = slides.flatMap(({ product, clip, picture }): AdSlide[] => {
+    const p = advertised.find((x) => x.slug === product);
+    // «Для чоловіків» does not advertise a women's perfume, and the other way round.
+    if (!p || (audience && p.category === category && p.audience !== audience)) return [];
+    const own = shownVideo(p);
+    return [{
+      href: `/products/${p.slug}`,
+      name: p.name,
+      wide: clip || picture ? { clip: clip ? bannerUrl(clip) : null, picture: picture ? bannerUrl(picture) : null } : null,
+      square: { clip: own?.url ?? null, picture: own?.poster ?? p.image_url },
+    }];
+  });
   return (
     <CatalogGrid
       products={products}
@@ -57,7 +75,8 @@ async function Grid({ category, audience }: { category?: CategorySlug; audience?
       group={audience}
       withTypes={hasSubsections(category)}
       zherebOn={zherebOn}
-      banner={slides.length > 0 && <AdSlider products={slides} />}
+      banner={ads.length > 0 && <AdSlider slides={ads} />}
+      aside={sketched(category) && <SideMenu category={category} audience={audience} />}
     />
   );
 }
@@ -66,6 +85,19 @@ async function Side({ category, className }: { category: CategorySlug; className
   const { side } = await getSectionBanners(category);
   const [product] = side ? await getProductsBySlugs([side]) : [];
   return product ? <SideBanner product={product} className={className} /> : null;
+}
+
+function SideMenu({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
+  return (
+    <div className="sticky top-24">
+      <CatalogSideNav active={category} audience={audience} />
+      {category && (
+        <Suspense fallback={null}>
+          <Side category={category} className="mt-7" />
+        </Suspense>
+      )}
+    </div>
+  );
 }
 
 async function CategoryArticles({ category }: { category: CategorySlug }) {
@@ -93,17 +125,47 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
   const eyebrow = current ? [current.name, current.caption].filter(Boolean).join(" · ") : "Каталог";
   const title = who ? who.name : current ? current.name : "Усі товари";
 
-  return (
-    <section className="mx-auto max-w-[1440px] px-5 py-8 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12 md:px-8 md:py-14 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-16">
-      <aside className="hidden md:block">
-        <div className="sticky top-24">
-          <CatalogSideNav active={category} audience={audience} />
-          {category && (
-            <Suspense fallback={null}>
-              <Side category={category} className="mt-7" />
-            </Suspense>
-          )}
+  const shelves = (
+    <Suspense fallback={<div className="h-[520px]" aria-hidden />}>
+      <Grid category={category} audience={audience} />
+    </Suspense>
+  );
+  const after = category && (
+    <>
+      <Suspense fallback={null}>
+        <Side category={category} className="mt-14 md:hidden" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CategoryArticles category={category} />
+      </Suspense>
+    </>
+  );
+
+  if (current && sketched(category)) {
+    return (
+      <section className="mx-auto max-w-[1440px] px-5 py-8 md:px-8 md:py-12">
+        <div className="relative">
+          <h1 className="text-center font-heading text-[34px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[48px]">
+            {current.name}
+            {who && <span className="sr-only"> · {who.name}</span>}
+          </h1>
+          <Link href="/search" aria-label="Пошук товарів" className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full hover:text-red">
+            <Search size={24} strokeWidth={1.5} />
+          </Link>
         </div>
+        <div className="mt-6 md:mt-8">
+          <CatalogPills active={category} audience={audience} />
+        </div>
+        <div className="mt-6">{shelves}</div>
+        {after}
+      </section>
+    );
+  }
+
+  return (
+    <section className={`mx-auto max-w-[1440px] px-5 py-8 md:px-8 md:py-14 ${SIDE_GRID}`}>
+      <aside className="hidden md:block">
+        <SideMenu category={category} audience={audience} />
       </aside>
       <div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -118,21 +180,8 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
         <div className="mt-6">
           <CatalogPills active={category} audience={audience} />
         </div>
-        <div className="mt-8 md:mt-10">
-          <Suspense fallback={<div className="h-[520px]" aria-hidden />}>
-            <Grid category={category} audience={audience} />
-          </Suspense>
-        </div>
-        {category && (
-          <Suspense fallback={null}>
-            <Side category={category} className="mt-14 md:hidden" />
-          </Suspense>
-        )}
-        {category && (
-          <Suspense fallback={null}>
-            <CategoryArticles category={category} />
-          </Suspense>
-        )}
+        <div className="mt-8 md:mt-10">{shelves}</div>
+        {after}
       </div>
     </section>
   );

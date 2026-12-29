@@ -6,6 +6,7 @@ import { decades, linksOf, shownTypesOf, subsectionLabels, type Decade, type Sub
 import type { ProductCardData } from "@/lib/products";
 import { watchShelf, watchShelves } from "@/lib/watch-brands";
 import { ShowcaseCard } from "./ShowcaseCard";
+import { SIDE_GRID } from "./side-grid";
 
 // The product grid of a catalogue page. For a section with sub-sections a row of switches above it
 // («Усі · Наручні · Смарт · Аксесуари», «Усі · Чоловічі сумки · …») filters the products on the spot.
@@ -16,6 +17,7 @@ export function CatalogGrid({
   withTypes = false,
   zherebOn = false,
   banner,
+  aside,
 }: {
   products: ProductCardData[];
   category?: string;
@@ -25,6 +27,8 @@ export function CatalogGrid({
   zherebOn?: boolean;
   /** Advertising between the switches and the products. */
   banner?: React.ReactNode;
+  /** The section menu, starting level with the banner under full-width switches («Аромат», the founder's sketch 29.12.2026). */
+  aside?: React.ReactNode;
 }) {
   // Only the kinds that have products on this page, so a switch never leads to an empty grid
   // (e.g. a women's-only brand on «Для чоловіків»).
@@ -44,7 +48,7 @@ export function CatalogGrid({
   const shown = ofType.filter((p) => (!decade || p.decade === decade) && (!brand || shelves.get(p.id) === brand));
 
   const chip = (on: boolean) =>
-    `whitespace-nowrap rounded-full border px-5 py-2.5 text-[14px] transition-colors ${
+    `whitespace-nowrap rounded-full border px-5 py-2.5 text-[14px] transition-colors ${aside ? "max-md:px-3.5 max-md:py-2 max-md:text-[13px]" : ""} ${
       on ? "border-graphite bg-graphite text-white" : "border-line bg-white hover:border-graphite"
     }`;
 
@@ -53,11 +57,26 @@ export function CatalogGrid({
       on ? "border-graphite bg-graphite text-white" : "border-line bg-white hover:border-graphite"
     }`;
 
+  const shelf = (
+    <>
+      {banner}
+      {shown.length === 0 ? (
+        <p className="py-16 text-muted">Тут скоро з’являться товари.</p>
+      ) : (
+        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((p, i) => (
+            <ShowcaseCard key={p.id} product={p} priority={i < 3} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <>
       {withTypes && subtypes.length > 0 && (
-        <div className="-mx-5 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex gap-2" aria-label={subsectionLabels(category).type}>
+        <div className={aside ? "mb-8" : "-mx-5 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"}>
+          <ul className={`flex gap-2 ${aside ? "flex-wrap" : ""}`} aria-label={subsectionLabels(category).type}>
             <li>
               <button type="button" onClick={() => setType(null)} aria-pressed={type === null} className={chip(type === null)}>
                 Усі
@@ -113,15 +132,13 @@ export function CatalogGrid({
           </ul>
         </div>
       )}
-      {banner}
-      {shown.length === 0 ? (
-        <p className="py-16 text-muted">Тут скоро з’являться товари.</p>
-      ) : (
-        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((p, i) => (
-            <ShowcaseCard key={p.id} product={p} priority={i < 3} />
-          ))}
+      {aside ? (
+        <div className={SIDE_GRID}>
+          <aside className="hidden md:block">{aside}</aside>
+          <div>{shelf}</div>
         </div>
+      ) : (
+        shelf
       )}
     </>
   );

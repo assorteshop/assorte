@@ -5,7 +5,7 @@ import { VIDEO_MAX_MB, type ProductVideo } from "@/lib/product-video";
 import { uploadImage, uploadVideo } from "@/lib/upload";
 
 /** The last frame of a clip as a JPG: usually the product with its name. Also proves the browser can play the file. */
-async function lastFrame(file: File): Promise<File> {
+export async function lastFrame(file: File): Promise<File> {
   const url = URL.createObjectURL(file);
   try {
     const v = document.createElement("video");
