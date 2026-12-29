@@ -12,7 +12,7 @@ export type BannerStrip = { text: string; href: string; picture: string; /** For
 export type SectionBanners = { strip: BannerStrip; slides: BannerSlide[]; side: string };
 
 /** Sections with banners and the founder's layout (centred name, menu level with the banner). A new one = one word here. */
-export const adSections: CategorySlug[] = ["aroma", "watches"];
+export const adSections: CategorySlug[] = ["aroma", "watches", "sound"];
 export const adSection = (s: string | null | undefined) => adSections.find((x) => x === s);
 
 export const MAX_SLIDES = 8;

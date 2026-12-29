@@ -100,8 +100,8 @@ export function CatalogGrid({
         </div>
       )}
       {eras.length > 0 && (
-        <div className="-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex items-center gap-2" aria-label="Епоха">
+        <div className={aside ? "-mt-4 mb-8" : "-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"}>
+          <ul className={`flex items-center gap-2 ${aside ? "flex-wrap" : ""}`} aria-label="Епоха">
             <li className="pr-1 text-[13px] text-muted">Епоха</li>
             <li>
               <button type="button" onClick={() => setDecade(null)} aria-pressed={decade === null} className={era(decade === null)}>
