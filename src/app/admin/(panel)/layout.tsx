@@ -15,7 +15,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
             <Link href="/admin/featured" className="hover:text-red">Популярні</Link>
             <Link href="/admin/articles" className="hover:text-red">Статті</Link>
             <Link href="/admin/banners" className="hover:text-red">Блоки на головній</Link>
-            <Link href="/admin/aroma-banners" className="hover:text-red">Реклама «Аромат»</Link>
+            <Link href="/admin/ads/aroma" className="hover:text-red">Реклама</Link>
             <Link href="/admin/orders" className="hover:text-red">Замовлення</Link>
             <Link href="/admin/reviews" className="hover:text-red">Відгуки</Link>
             <Link href="/admin/settings" className="hover:text-red">Контакти</Link>

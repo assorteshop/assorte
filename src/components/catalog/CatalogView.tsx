@@ -7,7 +7,7 @@ import { ShowcaseCard } from "./ShowcaseCard";
 import { getCategory, getGroup, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
 import { getProducts, getProductsBySlugs, isZherebLive } from "@/lib/products";
 import { shownVideo } from "@/lib/product-video";
-import { bannerUrl } from "@/lib/section-banners";
+import { adSection, bannerUrl } from "@/lib/section-banners";
 import { getSectionBanners } from "@/lib/section-banners-server";
 import { AdSlider, type AdSlide } from "./AdSlider";
 import { SideBanner } from "./SideBanner";
@@ -49,7 +49,7 @@ function Grouped({ products }: { products: ProductCardData[] }) {
 }
 
 /** Sections laid out by the founder's sketch: centred name, full-width switches, the menu level with the banner. */
-const sketched = (category?: CategorySlug) => category === "aroma";
+const sketched = (category?: CategorySlug) => Boolean(adSection(category));
 
 async function Grid({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const [products, zherebOn] = await Promise.all([getProducts(category, audience), isZherebLive()]);

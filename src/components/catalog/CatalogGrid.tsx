@@ -27,7 +27,7 @@ export function CatalogGrid({
   zherebOn?: boolean;
   /** Advertising between the switches and the products. */
   banner?: React.ReactNode;
-  /** The section menu, starting level with the banner under full-width switches («Аромат», the founder's sketch 29.12.2026). */
+  /** The section menu, starting level with the banner under full-width switches (the founder's sketch 29.12.2026). */
   aside?: React.ReactNode;
 }) {
   // Only the kinds that have products on this page, so a switch never leads to an empty grid
@@ -119,8 +119,8 @@ export function CatalogGrid({
         </div>
       )}
       {brands.length > 0 && (
-        <div className="-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex items-center gap-2 md:flex-wrap" aria-label="Бренд">
+        <div className={aside ? "-mt-4 mb-8" : "-mx-5 -mt-4 mb-8 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"}>
+          <ul className={`flex items-center gap-2 ${aside ? "flex-wrap" : "md:flex-wrap"}`} aria-label="Бренд">
             <li className="pr-1 text-[13px] text-muted">Бренд</li>
             {[{ slug: null, name: "Усі" }, ...brands].map((b) => (
               <li key={b.name}>

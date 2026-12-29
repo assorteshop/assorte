@@ -1,13 +1,19 @@
 // Advertising places on a section page (29.12.2026, «Аромат» first): a thin strip above the whole page,
 // a slider between the brand buttons and the products, and a small banner under the menu on the left.
 // A slide = the product it leads to + its own wide clip (or picture) made for this place.
-// Stored as one JSON row of site_settings, key `banners_<section>` (supabase/migration-section-banners.sql);
+// Stored as one JSON row of site_settings, key `banners_<section>` (supabase/migration-section-banners*.sql);
 // files are kept as short paths inside the «products» storage to fit the row's length limit.
 
 export type BannerSlide = { product: string; clip: string; picture: string };
+import type { CategorySlug } from "./categories";
+
 /** The thin strip: a picture, or just text on red. With a picture the text is only its description. */
 export type BannerStrip = { text: string; href: string; picture: string; /** For phones. */ phone: string };
 export type SectionBanners = { strip: BannerStrip; slides: BannerSlide[]; side: string };
+
+/** Sections with banners and the founder's layout (centred name, menu level with the banner). A new one = one word here. */
+export const adSections: CategorySlug[] = ["aroma", "watches"];
+export const adSection = (s: string | null | undefined) => adSections.find((x) => x === s);
 
 export const MAX_SLIDES = 8;
 export const STRIP_MAX = 90;
