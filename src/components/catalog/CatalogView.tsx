@@ -145,7 +145,7 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
     return (
       <section className="mx-auto max-w-[1440px] px-5 py-8 md:px-8 md:py-12">
         <div className="relative">
-          <h1 className="text-center font-heading text-[34px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[48px]">
+          <h1 className="text-center font-script text-[46px] font-normal leading-[1.1] md:text-[68px]">
             {current.name}
             {who && <span className="sr-only"> · {who.name}</span>}
           </h1>
