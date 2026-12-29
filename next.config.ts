@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
             },
           ]
         : []),
+      // «Дотик → Рукавички» is hidden (29.12.2026); temporary, so the shelf can come back.
+      { source: "/catalog/touch/gloves", destination: "/catalog/touch", permanent: false },
       { source: "/articles", destination: "/blog", statusCode: 301 },
       // «Спорт і актив» was removed on 9.12.2026: its old address leads to the whole catalogue.
       { source: "/catalog/sport", destination: "/catalog", statusCode: 301 },

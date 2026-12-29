@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { ProductVideo } from "./product-video";
-import { shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
+import { getGroup, shownCategories, type Audience, type CategorySlug, type Decade, type Subtype } from "./categories";
 import { supabase } from "./supabase";
 import { zhereb } from "@/content/zhereb";
 import type { VinylInfo } from "./vinyl";
@@ -107,10 +107,11 @@ function lifetime() {
 export const withoutZhereb = <T extends { article?: string | null }>(rows: T[]) =>
   rows.filter((p) => !isZherebArticle(p.article));
 
-// A product of a hidden or removed section does not show in search, «Новинки» or «Популярні».
+// A product of a hidden or removed section, or of a hidden sub-section («Дотик → Рукавички»), does not show
+// in the catalogue, search, «Новинки», «Популярні» or the sitemap.
 const shownSlugs = new Set<string>(shownCategories.map((c) => c.slug));
-export const withoutHiddenSections = <T extends { category?: string | null }>(rows: T[]) =>
-  rows.filter((p) => !p.category || shownSlugs.has(p.category));
+export const withoutHiddenSections = <T extends { category?: string | null; audience?: string | null }>(rows: T[]) =>
+  rows.filter((p) => !p.category || (shownSlugs.has(p.category) && !getGroup(p.category, p.audience)?.hidden));
 
 export function collapseVariants(products: Product[]): ProductCardData[] {
   const groups = new Map<string, Product[]>();
@@ -181,7 +182,7 @@ export async function getProducts(category?: CategorySlug, audience?: Audience):
     console.error("[assorte] products query failed:", error.message);
     return [];
   }
-  return collapseVariants(withoutZhereb(data ?? []));
+  return collapseVariants(withoutHiddenSections(withoutZhereb(data ?? [])));
 }
 
 export async function getNewProducts(limit = 12): Promise<ProductCardData[]> {
@@ -339,8 +340,8 @@ export async function getAllProductSlugs(): Promise<string[]> {
   "use cache";
   lifetime();
   if (!supabase) return designPlaceholders.map((p) => p.slug);
-  const { data } = await supabase.from("products").select("slug, article").eq("is_published", true);
-  return withoutZhereb(data ?? []).map((p) => p.slug);
+  const { data } = await supabase.from("products").select("slug, article, category, audience").eq("is_published", true);
+  return withoutHiddenSections(withoutZhereb(data ?? [])).map((p) => p.slug);
 }
 
 // Only on this computer without the database, and only when started with ZHEREB_DEMO=1:

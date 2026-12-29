@@ -14,7 +14,10 @@ describe("products of hidden sections", () => {
       { id: "5", category: "auto" },
       { id: "6", category: "style" },
       { id: "7", category: "gifts" },
+      { id: "8", category: "touch", audience: "gloves" },
+      { id: "9", category: "touch", audience: "workshop" },
+      { id: "10", category: "watches", audience: "men" },
     ];
-    expect(withoutHiddenSections(rows).map((r) => r.id)).toEqual(["3", "4", "7"]);
+    expect(withoutHiddenSections(rows).map((r) => r.id)).toEqual(["3", "4", "7", "9", "10"]);
   });
 });

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Heart } from "@/components/brand/Heart";
-import { shownCategories, shownGroupsOf, groupHref, hasSubsections } from "@/lib/categories";
+import { shownCategories, shownGroupsOf, groupHref } from "@/lib/categories";
 
 type Item = { href: string; label: string };
 
@@ -93,7 +93,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
                   </li>
                   {shownCategories.map((c) => (
                     <li key={c.slug}>
-                      {hasSubsections(c.slug) ? (
+                      {shownGroupsOf(c.slug).length > 1 ? (
                         <button type="button" onClick={() => setLevel(c.slug)} className="section-pill text-base">
                           <Heart className="section-pill-heart h-[0.95em] w-auto shrink-0" />
                           {c.name}

@@ -36,6 +36,9 @@ export function CatalogSideNav({ active, audience }: Props) {
  *  right above the products (24.12.2026: on computers they used to sit in the left column, far from the shelves). */
 export function CatalogPills({ active, audience }: Props) {
   const row = "-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  // A section with one sub-section («Дотик → Майстерня») shows just it: «Усі» would be the same shelf.
+  const groups = shownGroupsOf(active);
+  const only = groups.length === 1 ? groups[0] : undefined;
 
   return (
     <div className="space-y-3">
@@ -59,8 +62,8 @@ export function CatalogPills({ active, audience }: Props) {
       {active && hasSubsections(active) && (
         <nav aria-label={subsectionLabels(active).group} className={`${row} md:mx-0 md:px-0`}>
           <ul className="flex gap-5 border-b border-line md:gap-8">
-            {[{ slug: undefined, name: "Усі" }, ...shownGroupsOf(active)].map((a) => {
-              const on = audience === a.slug;
+            {(only ? [only] : [{ slug: undefined, name: "Усі" }, ...shownGroupsOf(active)]).map((a) => {
+              const on = Boolean(only) || audience === a.slug;
               return (
                 <li key={a.name}>
                   <Link

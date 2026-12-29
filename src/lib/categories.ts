@@ -40,7 +40,7 @@ export const categories: Category[] = [
     name: "Дотик",
     caption: "шкіра",
     eyebrow: "Дотик",
-    description: "Шкіряні сумки, рюкзаки та рукавички.",
+    description: "Шкіряні сумки та рюкзаки.",
   },
   {
     slug: "gifts",
@@ -148,7 +148,7 @@ const subsections: Partial<Record<CategorySlug, Subsections>> = {
     typeLabel: "Вид",
     groups: [
       { slug: "bags", name: "Сумки", hidden: true }, // hidden 15.12.2026 at the founder's request (products deleted)
-      { slug: "gloves", name: "Рукавички" },
+      { slug: "gloves", name: "Рукавички", hidden: true }, // hidden 29.12.2026 at the founder's request: only «Майстерня» stays
       { slug: "accessories", name: "Аксесуари", hidden: true }, // hidden 15.12.2026 at the founder's request (products deleted)
       { slug: "workshop", name: "Майстерня" },
     ],

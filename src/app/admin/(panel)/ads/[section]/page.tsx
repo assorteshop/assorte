@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionBannersForm } from "@/components/admin/SectionBannersForm";
 import { getCategory, shownCategories, shownGroupsOf } from "@/lib/categories";
 import { adSection, adSections, bannersKey, readBanners } from "@/lib/section-banners";
+import { withoutHiddenSections } from "@/lib/products";
 import { requireAdmin } from "@/lib/supabase-server";
 
 export default async function AdminSectionAds(props: PageProps<"/admin/ads/[section]">) {
@@ -15,14 +16,14 @@ export default async function AdminSectionAds(props: PageProps<"/admin/ads/[sect
     // The section's own products, and any other product that has an advertising clip.
     supabase
       .from("products")
-      .select("slug, name, variant_label, video")
+      .select("slug, name, variant_label, video, category, audience")
       .eq("is_published", true)
       .or(`category.eq.${section},video.not.is.null`)
       .order("name")
       .limit(1000),
   ]);
 
-  const options = (products ?? [])
+  const options = withoutHiddenSections(products ?? [])
     .map((p) => ({ slug: p.slug as string, clip: Boolean(p.video), label: `${p.video ? "▶ " : ""}${p.name}${p.variant_label ? ` — ${p.variant_label}` : ""}` }))
     .sort((a, b) => Number(b.clip) - Number(a.clip));
   const pages = [
