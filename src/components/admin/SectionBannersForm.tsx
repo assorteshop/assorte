@@ -22,6 +22,7 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
   const [text, setText] = useState(banners.strip.text);
   const [href, setHref] = useState(banners.strip.href);
   const [stripPicture, setStripPicture] = useState(banners.strip.picture);
+  const [stripPhone, setStripPhone] = useState(banners.strip.phone);
   const [side, setSide] = useState(banners.side);
   const [slides, setSlides] = useState(() => banners.slides.map((s, id) => ({ ...s, id })));
   const [nextId, setNextId] = useState(banners.slides.length);
@@ -49,13 +50,19 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
       <input type="hidden" name="category" value={category} />
       <fieldset className={box}>
         <legend className="px-1 text-[16px]">1. Вузька смужка над сторінкою</legend>
-        <p className="text-[13px] text-muted">
-          Фото 2560×76, JPG, PNG або WebP. Головне тримайте посередині, у межах 700 px: на телефоні видно лише середину. Без фото буде текст на червоному.
-        </p>
+        <p className="text-[13px] text-muted">JPG, PNG або WebP. Якщо є лише одне фото, воно показується всюди, але може обрізатися. Без фото буде текст на червоному.</p>
         <input type="hidden" name="strip_picture" value={stripPicture} />
-        <SlideMedia pictureOnly slide={{ clip: "", picture: stripPicture }} onChange={(m) => setStripPicture(m.picture)} onBusy={(on) => setBusy((n) => n + (on ? 1 : -1))} />
+        <input type="hidden" name="strip_phone" value={stripPhone} />
+        <div>
+          <p className="mb-2 text-[13px] font-medium">Для комп’ютера: 2560×76</p>
+          <SlideMedia photoAspect="aspect-[2560/76]" slide={{ clip: "", picture: stripPicture }} onChange={(m) => setStripPicture(m.picture)} onBusy={(on) => setBusy((n) => n + (on ? 1 : -1))} />
+        </div>
+        <div>
+          <p className="mb-2 text-[13px] font-medium">Для телефона: 1500×152</p>
+          <SlideMedia photoAspect="aspect-[1500/152] max-w-[460px]" slide={{ clip: "", picture: stripPhone }} onChange={(m) => setStripPhone(m.picture)} onBusy={(on) => setBusy((n) => n + (on ? 1 : -1))} />
+        </div>
         <label className="block text-[13px]">
-          {stripPicture ? "Опис фото для пошуковиків (на смужці його не видно)" : "Текст (якщо немає ні тексту, ні фото, смужки не буде)"}
+          {stripPicture || stripPhone ? "Опис фото для пошуковиків (на смужці його не видно)" : "Текст (якщо немає ні тексту, ні фото, смужки не буде)"}
           <input name="strip_text" value={text} onChange={(e) => setText(e.target.value)} maxLength={STRIP_MAX} className={`mt-1.5 ${field}`} />
         </label>
         <label className="block text-[13px]">
@@ -147,14 +154,15 @@ function SlideMedia({
   slide,
   onChange,
   onBusy,
-  pictureOnly = false,
+  photoAspect,
 }: {
   slide: Pick<BannerSlide, "clip" | "picture">;
   onChange: (media: Pick<BannerSlide, "clip" | "picture">) => void;
   onBusy: (on: boolean) => void;
-  /** The thin strip takes a picture only. */
-  pictureOnly?: boolean;
+  /** The thin strip takes a photo only; its shape in the preview. */
+  photoAspect?: string;
 }) {
+  const pictureOnly = Boolean(photoAspect);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const has = slide.clip || slide.picture;
@@ -189,7 +197,7 @@ function SlideMedia({
             <video key={slide.clip} src={bannerUrl(slide.clip)} poster={slide.picture ? bannerUrl(slide.picture) : undefined} muted loop playsInline controls preload="none" className="aspect-[23/10] w-full rounded-[4px] border border-line bg-white object-cover" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bannerUrl(slide.picture)} alt="" className={`${pictureOnly ? "aspect-[2560/76]" : "aspect-[23/10]"} w-full rounded-[4px] border border-line bg-white object-cover`} />
+            <img src={bannerUrl(slide.picture)} alt="" className={`${photoAspect ?? "aspect-[23/10]"} w-full rounded-[4px] border border-line bg-white object-cover`} />
           )}
         </div>
       )}

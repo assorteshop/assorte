@@ -6,14 +6,14 @@
 
 export type BannerSlide = { product: string; clip: string; picture: string };
 /** The thin strip: a picture, or just text on red. With a picture the text is only its description. */
-export type BannerStrip = { text: string; href: string; picture: string };
+export type BannerStrip = { text: string; href: string; picture: string; /** For phones. */ phone: string };
 export type SectionBanners = { strip: BannerStrip; slides: BannerSlide[]; side: string };
 
 export const MAX_SLIDES = 8;
 export const STRIP_MAX = 90;
 /** Folder of the banner files in the storage. */
 export const BANNER_FOLDER = "banners";
-export const noBanners: SectionBanners = { strip: { text: "", href: "", picture: "" }, slides: [], side: "" };
+export const noBanners: SectionBanners = { strip: { text: "", href: "", picture: "", phone: "" }, slides: [], side: "" };
 
 export const bannersKey = (category: string) => `banners_${category}`;
 
@@ -45,7 +45,12 @@ export function readBanners(value: string | null | undefined): SectionBanners {
     const href = typeof v?.strip?.href === "string" && hrefOk(v.strip.href) ? v.strip.href : "";
     const slides: unknown[] = Array.isArray(v?.slides) ? v.slides : [];
     return {
-      strip: { text, href, picture: fileOk(v?.strip?.picture, PICTURE) ? v.strip.picture : "" },
+      strip: {
+        text,
+        href,
+        picture: fileOk(v?.strip?.picture, PICTURE) ? v.strip.picture : "",
+        phone: fileOk(v?.strip?.phone, PICTURE) ? v.strip.phone : "",
+      },
       slides: slides.map(toSlide).filter((s) => s !== null).slice(0, MAX_SLIDES),
       side: slugOk(v?.side) ? v.side : "",
     };
@@ -60,7 +65,8 @@ export function parseBannersForm(form: FormData): { value: SectionBanners } | { 
   const href = String(form.get("strip_href") ?? "").trim();
   const side = String(form.get("side") ?? "");
   const picture = String(form.get("strip_picture") ?? "");
-  if (picture && !fileOk(picture, PICTURE)) return { error: "Не вдалося прочитати фото смужки. Завантажте його ще раз." };
+  const phone = String(form.get("strip_phone") ?? "");
+  if ([picture, phone].some((f) => f && !fileOk(f, PICTURE))) return { error: "Не вдалося прочитати фото смужки. Завантажте його ще раз." };
   if (text.length > STRIP_MAX) return { error: `Текст смужки: до ${STRIP_MAX} символів.` };
   if (!hrefOk(href)) return { error: "Оберіть зі списку, куди веде смужка." };
   if (side && !slugOk(side)) return { error: "Оберіть товар зі списку." };
@@ -83,5 +89,5 @@ export function parseBannersForm(form: FormData): { value: SectionBanners } | { 
     if (!slide || slide.clip !== (s.clip ?? "") || slide.picture !== (s.picture ?? "")) return { error: "Не вдалося прочитати один із банерів. Завантажте його ще раз." };
     slides.push(slide);
   }
-  return { value: { strip: { text, href, picture }, slides, side } };
+  return { value: { strip: { text, href, picture, phone }, slides, side } };
 }
