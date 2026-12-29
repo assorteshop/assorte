@@ -35,7 +35,7 @@ export default async function AdminSectionAds(props: PageProps<"/admin/ads/[sect
   return (
     <>
       <h1 className="text-[28px]">Реклама в розділах</h1>
-      <nav aria-label="Розділ" className="mt-4 flex gap-2">
+      <nav aria-label="Розділ" className="mt-4 flex flex-wrap gap-2">
         {adSections.map((s) => (
           <Link
             key={s}
