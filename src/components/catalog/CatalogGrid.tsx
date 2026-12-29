@@ -15,6 +15,7 @@ export function CatalogGrid({
   group,
   withTypes = false,
   zherebOn = false,
+  banner,
 }: {
   products: ProductCardData[];
   category?: string;
@@ -22,6 +23,8 @@ export function CatalogGrid({
   withTypes?: boolean;
   /** «Жереб →» only while /zhereb is on sale, otherwise it would lead to a 404. */
   zherebOn?: boolean;
+  /** Advertising between the switches and the products. */
+  banner?: React.ReactNode;
 }) {
   // Only the kinds that have products on this page, so a switch never leads to an empty grid
   // (e.g. a women's-only brand on «Для чоловіків»).
@@ -110,6 +113,7 @@ export function CatalogGrid({
           </ul>
         </div>
       )}
+      {banner}
       {shown.length === 0 ? (
         <p className="py-16 text-muted">Тут скоро з’являться товари.</p>
       ) : (

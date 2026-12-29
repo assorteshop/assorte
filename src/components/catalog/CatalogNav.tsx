@@ -10,7 +10,7 @@ const audienceHref = (category: CategorySlug, a?: Audience) => `/catalog/${categ
 /** Computer: a vertical column of section pills on the left. Sub-sections are tabs above the products (CatalogPills). */
 export function CatalogSideNav({ active, audience }: Props) {
   return (
-    <nav aria-label="Категорії" className="sticky top-24">
+    <nav aria-label="Категорії">
       <ul className="space-y-2.5">
         <li>
           <SectionPill href="/catalog" active={!active} className="text-[15px]">

@@ -29,12 +29,15 @@ export function ClipVideo({
   poster,
   label,
   queued = false,
+  onEnded,
   className = "",
 }: {
   src: string;
   poster?: string | null;
   label: string;
   queued?: boolean;
+  /** Called when the clip ends (a slider moves on); then the clip does not repeat by itself. */
+  onEnded?: () => void;
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -43,10 +46,10 @@ export function ClipVideo({
     const v = ref.current;
     if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     v.muted = true; // iPhone starts a clip by itself only when it is muted
-    const onEnded = () => playNext(v);
+    const toNext = () => playNext(v);
     if (queued) {
       queue.set(v, false);
-      v.addEventListener("ended", onEnded);
+      v.addEventListener("ended", toNext);
     }
     let onScreen = false;
     const seen = (on: boolean) => {
@@ -67,7 +70,7 @@ export function ClipVideo({
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onReturn);
-      v.removeEventListener("ended", onEnded);
+      v.removeEventListener("ended", toNext);
       v.pause();
       if (queue.delete(v) && current === v) {
         current = null;
@@ -84,7 +87,8 @@ export function ClipVideo({
       aria-label={label}
       muted
       playsInline
-      loop={!queued}
+      loop={!queued && !onEnded}
+      onEnded={onEnded}
       preload="none"
       disablePictureInPicture
       className={className}

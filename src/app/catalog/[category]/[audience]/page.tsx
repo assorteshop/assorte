@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
+import { SectionStrip } from "@/components/catalog/StripBanner";
 import { SiteShell } from "@/components/SiteShell";
 import { shownCategories, getShownCategory, getShownGroup, pageGroupsOf } from "@/lib/categories";
 
@@ -31,9 +32,20 @@ async function Content(props: PageProps<"/catalog/[category]/[audience]">) {
   return <CatalogView category={found.category.slug} audience={found.audience.slug} />;
 }
 
+async function Strip(props: PageProps<"/catalog/[category]/[audience]">) {
+  const category = getShownCategory((await props.params).category);
+  return category ? <SectionStrip category={category.slug} /> : null;
+}
+
 export default function AudiencePage(props: PageProps<"/catalog/[category]/[audience]">) {
   return (
-    <SiteShell>
+    <SiteShell
+      top={
+        <Suspense fallback={null}>
+          <Strip {...props} />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<div className="h-[600px]" aria-hidden />}>
         <Content {...props} />
       </Suspense>

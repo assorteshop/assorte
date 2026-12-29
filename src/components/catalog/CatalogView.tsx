@@ -4,7 +4,10 @@ import { groupByCategory } from "@/lib/catalog-groups";
 import type { ProductCardData } from "@/lib/products";
 import { ShowcaseCard } from "./ShowcaseCard";
 import { getCategory, getGroup, hasSubsections, type Audience, type CategorySlug } from "@/lib/categories";
-import { getProducts, isZherebLive } from "@/lib/products";
+import { getProducts, getProductsBySlugs, isZherebLive } from "@/lib/products";
+import { getSectionBanners } from "@/lib/section-banners-server";
+import { AdSlider } from "./AdSlider";
+import { SideBanner } from "./SideBanner";
 import { ArticleCardView } from "@/components/blog/ArticleCardView";
 import { getArticlesByCategory } from "@/lib/articles";
 import { CatalogGrid } from "./CatalogGrid";
@@ -44,9 +47,25 @@ function Grouped({ products }: { products: ProductCardData[] }) {
 async function Grid({ category, audience }: { category?: CategorySlug; audience?: Audience }) {
   const [products, zherebOn] = await Promise.all([getProducts(category, audience), isZherebLive()]);
   if (!category) return <Grouped products={products} />;
+  const ads = await getProductsBySlugs((await getSectionBanners(category)).slides);
+  // «Для чоловіків» does not advertise a women's perfume, and the other way round.
+  const slides = ads.filter((p) => !audience || p.category !== category || p.audience === audience);
   return (
-    <CatalogGrid products={products} category={category} group={audience} withTypes={hasSubsections(category)} zherebOn={zherebOn} />
+    <CatalogGrid
+      products={products}
+      category={category}
+      group={audience}
+      withTypes={hasSubsections(category)}
+      zherebOn={zherebOn}
+      banner={slides.length > 0 && <AdSlider products={slides} />}
+    />
   );
+}
+
+async function Side({ category, className }: { category: CategorySlug; className: string }) {
+  const { side } = await getSectionBanners(category);
+  const [product] = side ? await getProductsBySlugs([side]) : [];
+  return product ? <SideBanner product={product} className={className} /> : null;
 }
 
 async function CategoryArticles({ category }: { category: CategorySlug }) {
@@ -77,7 +96,14 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-8 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12 md:px-8 md:py-14 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-16">
       <aside className="hidden md:block">
-        <CatalogSideNav active={category} audience={audience} />
+        <div className="sticky top-24">
+          <CatalogSideNav active={category} audience={audience} />
+          {category && (
+            <Suspense fallback={null}>
+              <Side category={category} className="mt-7" />
+            </Suspense>
+          )}
+        </div>
       </aside>
       <div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -97,6 +123,11 @@ export function CatalogView({ category, audience }: { category?: CategorySlug; a
             <Grid category={category} audience={audience} />
           </Suspense>
         </div>
+        {category && (
+          <Suspense fallback={null}>
+            <Side category={category} className="mt-14 md:hidden" />
+          </Suspense>
+        )}
         {category && (
           <Suspense fallback={null}>
             <CategoryArticles category={category} />

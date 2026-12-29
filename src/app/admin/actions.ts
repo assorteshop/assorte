@@ -11,6 +11,7 @@ import { listPath, newSortOrders, parseQuickPrice } from "@/lib/admin-products";
 import { parseVinylInfo } from "@/lib/vinyl";
 import { parseSupplyForm } from "@/lib/product-supply";
 import { parseVideoForm } from "@/lib/product-video";
+import { bannersKey, parseBannersForm } from "@/lib/section-banners";
 import { categories, decades, groupsOf, hasDecade, hasSubsections, subsectionLabels, typesOf } from "@/lib/categories";
 import { moveInOrder, moveToPosition, orderValue, type MoveDir } from "@/lib/featured-order";
 import { createSupabaseServer, requireAdmin } from "@/lib/supabase-server";
@@ -478,6 +479,23 @@ export async function deleteReview(formData: FormData) {
   redirect("/admin/reviews");
 }
 
+
+/** The advertising places of a section page (src/lib/section-banners.ts). */
+export async function saveSectionBanners(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  if (formData.get("category") !== "aroma") return { error: "Невідомий розділ." };
+  const parsed = parseBannersForm(formData);
+  if ("error" in parsed) return { error: parsed.error };
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ key: bannersKey("aroma"), value: JSON.stringify(parsed.value), updated_at: new Date().toISOString() });
+  if (error) {
+    console.error("[assorte] saveSectionBanners failed:", error.message);
+    return { error: "Не вдалося зберегти. Перевірте, що виконано SQL для банерів." };
+  }
+  updateTag("settings");
+  return { error: null };
+}
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase } = await requireAdmin();
