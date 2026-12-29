@@ -26,7 +26,7 @@ export default async function AdminSectionAds(props: PageProps<"/admin/ads/[sect
     .map((p) => ({ slug: p.slug as string, clip: Boolean(p.video), label: `${p.video ? "▶ " : ""}${p.name}${p.variant_label ? ` — ${p.variant_label}` : ""}` }))
     .sort((a, b) => Number(b.clip) - Number(a.clip));
   const pages = [
-    ...shownGroupsOf(section).map((g) => ({ href: `/catalog/${section}/${g.slug}`, label: `${name} · ${g.name}` })),
+    ...shownGroupsOf(section).map((g) => ({ href: g.href ?? `/catalog/${section}/${g.slug}`, label: `${name} · ${g.name}` })),
     ...shownCategories.map((c) => ({ href: `/catalog/${c.slug}`, label: c.name })),
     { href: "/new", label: "Новинки" },
   ];
