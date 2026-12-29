@@ -11,8 +11,8 @@ const a = { product: "a-1", clip: "banners/1798466250609-6clon0.mp4", picture: "
 
 describe("section banners", () => {
   it("form → storage → page", () => {
-    const r = parseBannersForm(form({ strip_text: " Новий  аромат ", strip_href: "/products/a-1", slides: [a, { product: "", clip: "", picture: "" }, { product: "b", clip: "", picture: "" }], side: "b" }));
-    expect(r).toEqual({ value: { strip: { text: "Новий аромат", href: "/products/a-1" }, slides: [a, { product: "b", clip: "", picture: "" }], side: "b" } });
+    const r = parseBannersForm(form({ strip_text: " Новий  аромат ", strip_href: "/products/a-1", strip_picture: a.picture, slides: [a, { product: "", clip: "", picture: "" }, { product: "b", clip: "", picture: "" }], side: "b" }));
+    expect(r).toEqual({ value: { strip: { text: "Новий аромат", href: "/products/a-1", picture: a.picture }, slides: [a, { product: "b", clip: "", picture: "" }], side: "b" } });
     if ("value" in r) expect(readBanners(JSON.stringify(r.value))).toEqual(r.value);
   });
   it("reads the first version, where a slide was just a product", () => {
@@ -22,6 +22,7 @@ describe("section banners", () => {
     expect(parseBannersForm(form({ strip_text: "x".repeat(91) }))).toHaveProperty("error");
     expect(parseBannersForm(form({ strip_href: "//evil.test" }))).toHaveProperty("error");
     expect(parseBannersForm(form({ strip_href: "javascript:alert(1)" }))).toHaveProperty("error");
+    expect(parseBannersForm(form({ strip_picture: "https://evil.test/a.jpg" }))).toHaveProperty("error");
     expect(parseBannersForm(form({ slides: "{" }))).toHaveProperty("error");
     expect(parseBannersForm(form({ slides: [{ ...a, product: "" }] }))).toHaveProperty("error");
     expect(parseBannersForm(form({ slides: [{ ...a, clip: "https://evil.test/a.mp4" }] }))).toHaveProperty("error");
@@ -31,7 +32,7 @@ describe("section banners", () => {
   });
   it("the longest set fits the 3000 characters of the row", () => {
     const slides = Array.from({ length: MAX_SLIDES }, () => ({ ...a, product: "x".repeat(80) }));
-    expect(JSON.stringify({ strip: { text: "я".repeat(90), href: "/products/" + "x".repeat(80) }, slides, side: "x".repeat(80) }).length).toBeLessThan(3000);
+    expect(JSON.stringify({ strip: { text: "я".repeat(90), href: "/products/" + "x".repeat(80), picture: a.picture }, slides, side: "x".repeat(80) }).length).toBeLessThan(3000);
   });
   it("short path ↔ full address, and the cleanup keeps banner files", () => {
     expect(bannerPath(bannerUrl(a.clip))).toBe(a.clip);

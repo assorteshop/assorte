@@ -21,6 +21,7 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
   // Controlled, so a refused save keeps what was typed.
   const [text, setText] = useState(banners.strip.text);
   const [href, setHref] = useState(banners.strip.href);
+  const [stripPicture, setStripPicture] = useState(banners.strip.picture);
   const [side, setSide] = useState(banners.side);
   const [slides, setSlides] = useState(() => banners.slides.map((s, id) => ({ ...s, id })));
   const [nextId, setNextId] = useState(banners.slides.length);
@@ -48,8 +49,13 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
       <input type="hidden" name="category" value={category} />
       <fieldset className={box}>
         <legend className="px-1 text-[16px]">1. Вузька смужка над сторінкою</legend>
+        <p className="text-[13px] text-muted">
+          Фото 2560×76, JPG, PNG або WebP. Головне тримайте посередині, у межах 700 px: на телефоні видно лише середину. Без фото буде текст на червоному.
+        </p>
+        <input type="hidden" name="strip_picture" value={stripPicture} />
+        <SlideMedia pictureOnly slide={{ clip: "", picture: stripPicture }} onChange={(m) => setStripPicture(m.picture)} onBusy={(on) => setBusy((n) => n + (on ? 1 : -1))} />
         <label className="block text-[13px]">
-          Текст (порожньо — смужки немає)
+          {stripPicture ? "Опис фото для пошуковиків (на смужці його не видно)" : "Текст (якщо немає ні тексту, ні фото, смужки не буде)"}
           <input name="strip_text" value={text} onChange={(e) => setText(e.target.value)} maxLength={STRIP_MAX} className={`mt-1.5 ${field}`} />
         </label>
         <label className="block text-[13px]">
@@ -137,7 +143,18 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
 }
 
 /** The banner's own file: a clip (with a still picture, chosen or taken from the last frame) or just a picture. */
-function SlideMedia({ slide, onChange, onBusy }: { slide: BannerSlide; onChange: (part: Partial<BannerSlide>) => void; onBusy: (on: boolean) => void }) {
+function SlideMedia({
+  slide,
+  onChange,
+  onBusy,
+  pictureOnly = false,
+}: {
+  slide: Pick<BannerSlide, "clip" | "picture">;
+  onChange: (media: Pick<BannerSlide, "clip" | "picture">) => void;
+  onBusy: (on: boolean) => void;
+  /** The thin strip takes a picture only. */
+  pictureOnly?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const has = slide.clip || slide.picture;
@@ -145,9 +162,10 @@ function SlideMedia({ slide, onChange, onBusy }: { slide: BannerSlide; onChange:
   const add = async (list: FileList | null) => {
     const files = Array.from(list ?? []);
     if (!files.length) return;
-    const movie = files.find((f) => f.type.startsWith("video/"));
+    const movie = pictureOnly ? undefined : files.find((f) => f.type.startsWith("video/"));
     const image = files.find((f) => f.type.startsWith("image/"));
     setError("");
+    if (pictureOnly && !image) return setError("Для смужки потрібне фото: JPG, PNG або WebP.");
     setBusy(true);
     onBusy(true);
     try {
@@ -164,24 +182,24 @@ function SlideMedia({ slide, onChange, onBusy }: { slide: BannerSlide; onChange:
   };
 
   return (
-    <div className="mt-3 pl-7">
+    <div className={pictureOnly ? "" : "mt-3 pl-7"}>
       {has && (
-        <div className="mb-3 max-w-[460px]">
+        <div className={`mb-3 ${pictureOnly ? "" : "max-w-[460px]"}`}>
           {slide.clip ? (
             <video key={slide.clip} src={bannerUrl(slide.clip)} poster={slide.picture ? bannerUrl(slide.picture) : undefined} muted loop playsInline controls preload="none" className="aspect-[23/10] w-full rounded-[4px] border border-line bg-white object-cover" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bannerUrl(slide.picture)} alt="" className="aspect-[23/10] w-full rounded-[4px] border border-line bg-white object-cover" />
+            <img src={bannerUrl(slide.picture)} alt="" className={`${pictureOnly ? "aspect-[2560/76]" : "aspect-[23/10]"} w-full rounded-[4px] border border-line bg-white object-cover`} />
           )}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-4">
         <label className="inline-block cursor-pointer rounded-[4px] border border-graphite px-4 py-2.5 text-[13px]">
-          {busy ? "Завантажуємо…" : has ? "Замінити рекламу" : "+ Завантажити рекламу (відео або фото)"}
+          {busy ? "Завантажуємо…" : has ? (pictureOnly ? "Замінити фото" : "Замінити рекламу") : pictureOnly ? "+ Завантажити фото" : "+ Завантажити рекламу (відео або фото)"}
           <input
             type="file"
-            accept="video/mp4,image/jpeg,image/png,image/webp"
-            multiple
+            accept={`${pictureOnly ? "" : "video/mp4,"}image/jpeg,image/png,image/webp`}
+            multiple={!pictureOnly}
             disabled={busy}
             onChange={(e) => {
               add(e.target.files);
@@ -192,7 +210,7 @@ function SlideMedia({ slide, onChange, onBusy }: { slide: BannerSlide; onChange:
         </label>
         {has && !busy && (
           <button type="button" onClick={() => onChange({ clip: "", picture: "" })} className="text-[12px] text-red underline underline-offset-4">
-            Прибрати рекламу
+            {pictureOnly ? "Прибрати фото" : "Прибрати рекламу"}
           </button>
         )}
       </div>
