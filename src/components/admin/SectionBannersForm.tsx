@@ -61,7 +61,7 @@ export function SectionBannersForm({ category, banners, products, pages }: { cat
         <label className="block text-[13px]">
           Куди веде
           <select name="strip_href" value={href} onChange={(e) => setHref(e.target.value)} className={`mt-1.5 ${field}`}>
-            <option value="">Нікуди, лише текст</option>
+            <option value="">Нікуди, без посилання</option>
             <optgroup label="Сторінки">
               {pages.map((p) => (
                 <option key={p.href} value={p.href}>{p.label}</option>
